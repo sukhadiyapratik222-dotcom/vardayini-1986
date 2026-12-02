@@ -1,0 +1,10 @@
+{
+  "hosting": {
+    "source": "ai-genrated",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}

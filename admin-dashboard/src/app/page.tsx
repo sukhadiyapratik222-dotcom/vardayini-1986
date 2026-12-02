@@ -47,9 +47,11 @@ import { NewLaunchTab } from "@/components/new-launch-tab";
 import { WeeklySlogansTab } from "@/components/weekly-slogans-tab";
 import { MobileManagementTab } from "@/components/mobile-management-tab";
 import ReturnsTab from "@/components/returns-tab";
+import { PaymentsTab } from "@/components/payments-tab";
 
 export type TabId =
   | "overview"
+  | "payments"
   | "settings"
   | "mobile-management"
   | "weekly-slogans"
@@ -974,6 +976,12 @@ export default function AdminDashboardPage() {
       badge: orders.filter((o) => o.status === "pending").length || undefined,
     },
     {
+      id: "payments",
+      label: "Payments",
+      icon: "💳",
+      badge: "Sync",
+    },
+    {
       id: "pickups",
       label: "Store Pickups",
       icon: "🏪",
@@ -1001,9 +1009,9 @@ export default function AdminDashboardPage() {
   const marketingAndApps = useMemo<{ id: TabId; label: string; icon: string; badge?: string }[]>(() => [
     {
       id: "mobile-management",
-      label: "Mobile Management",
+      label: "Mobile View",
       icon: "📱",
-      badge: "App Studio",
+      badge: "App Studio :5050",
     },
     {
       id: "sms-wallet",
@@ -2485,6 +2493,10 @@ export default function AdminDashboardPage() {
                 ) : (
                   <AccessRestrictedCard moduleName="Orders Desk" currentUser={currentUser} />
                 )
+              )}
+
+              {activeTab === "payments" && (
+                <PaymentsTab />
               )}
 
               {activeTab === "pickups" && (

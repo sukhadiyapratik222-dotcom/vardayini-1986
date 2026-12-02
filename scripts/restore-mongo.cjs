@@ -47,7 +47,7 @@ const defaultUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/vardayi
 const uri = getArg("uri", defaultUri);
 
 const rawDbFromUri = uri.split("/").pop()?.split("?")[0]?.trim();
-const defaultDb = process.env.MONGODB_DB || (rawDbFromUri && rawDbFromUri.length > 0 ? rawDbFromUri : "vardayini-sweets");
+const defaultDb = process.env.MONGODB_DB || (rawDbFromUri && rawDbFromUri.length > 0 ? rawDbFromUri : "vardayini_sweets");
 const dbName = getArg("db", defaultDb);
 
 const inDir = path.resolve(process.cwd(), getArg("in", "./mongo-backup"), dbName);

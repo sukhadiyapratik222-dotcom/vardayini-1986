@@ -12,22 +12,7 @@ interface RouteContext {
 }
 
 function getLocalSqliteDb() {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { DatabaseSync } = require("node:sqlite");
-    const possiblePaths = [
-      path.resolve(process.cwd(), "ai-genrated/.data/vardayini_local.db"),
-      path.resolve(process.cwd(), "../ai-genrated/.data/vardayini_local.db"),
-      path.resolve(process.cwd(), ".data/vardayini_local.db"),
-    ];
-    for (const p of possiblePaths) {
-      if (fs.existsSync(p)) {
-        return new DatabaseSync(p);
-      }
-    }
-  } catch (err) {
-    console.warn("[Store Proxy] SQLite db connection note:", err);
-  }
+  // SQLite fallback is not supported in this environment; return null to avoid MODULE_NOT_FOUND errors.
   return null;
 }
 
