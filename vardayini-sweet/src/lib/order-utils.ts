@@ -78,3 +78,32 @@ export function maskAddress(snapshotRaw?: string | null): {
   return result;
 }
 
+export function getPhoneMatchVariants(phone?: string | null): string[] {
+  if (!phone) return [];
+  const trimmed = phone.trim();
+  const digits = trimmed.replace(/\D/g, "");
+  const set = new Set<string>();
+  if (trimmed) set.add(trimmed);
+  if (digits.length >= 10) {
+    const last10 = digits.slice(-10);
+    set.add(last10);
+    set.add(`+91${last10}`);
+    set.add(`91${last10}`);
+  }
+  return Array.from(set);
+}
+
+export function userOwnsOrder(
+  order: { userId?: number | null; guestPhone?: string | null },
+  user?: { id?: number | null; phone?: string | null } | null
+): boolean {
+  if (!user) return false;
+  if (order.userId && user.id === order.userId) return true;
+  if (user.phone && order.guestPhone) {
+    const userPhones = getPhoneMatchVariants(user.phone);
+    const orderPhones = getPhoneMatchVariants(order.guestPhone);
+    return userPhones.some((p) => orderPhones.includes(p));
+  }
+  return false;
+}
+

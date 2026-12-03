@@ -19,5 +19,12 @@
     "mongodb": "^7.7.0",
     "mysql2": "^3.24.5",
     "swiper": "^14.4.0"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.13.6"
+  },
+  "allowScripts": {
+    "@firebase/util@1.15.3": true,
+    "protobufjs@7.6.6": true
   }
 }

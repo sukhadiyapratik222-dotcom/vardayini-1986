@@ -5,6 +5,7 @@ import { orderItems, orders, productVariants, products } from "@/db/schema";
 import { getAuthUser } from "@/lib/auth";
 import { ensureSeeded } from "@/db/seed";
 import { canCancelOrder, canTransitionOrder } from "@/lib/order-transitions";
+import { userOwnsOrder } from "@/lib/order-utils";
 import { readJsonSafe } from "@/lib/validation";
 import { logOrderStatusHistory } from "@/lib/invoice";
 import { recordAdminNotification } from "@/lib/notifications";
@@ -44,7 +45,7 @@ export async function POST(
   }
 
   // Authorization / IDOR Protection
-  const user = await getAuthUser();
+  const user = await getAuthUser(request);
   const url = new URL(request.url);
   const guestToken = url.searchParams.get("token") || url.searchParams.get("guestToken") || request.headers.get("x-guest-token");
   const cookieStore = await cookies();
@@ -53,11 +54,9 @@ export async function POST(
   let isAllowed = false;
   if (user?.role === "admin" || user?.role === "super_admin") {
     isAllowed = true;
-  } else if (order.userId) {
-    if (user?.id === order.userId) {
-      isAllowed = true;
-    }
-  } else {
+  } else if (userOwnsOrder(order, user)) {
+    isAllowed = true;
+  } else if (!order.userId) {
     let orderSession = order.sessionId;
     if (!orderSession && order.addressSnapshot) {
       try {

@@ -5,6 +5,7 @@ import { orderItems, orders, productVariants, products } from "@/db/schema";
 import { getAuthUser, requireAdmin } from "@/lib/auth";
 import { ensureSeeded } from "@/db/seed";
 import { canCustomerCancel, canTransitionOrder } from "@/lib/order-transitions";
+import { userOwnsOrder } from "@/lib/order-utils";
 import { readJsonSafe } from "@/lib/validation";
 import { recordAdminNotification } from "@/lib/notifications";
 import { syncOrderToMysql } from "@/lib/mysql";
@@ -40,11 +41,9 @@ export async function GET(_request: Request, context: { params: Promise<{ orderN
   let isAllowed = false;
   if (user?.role === "admin" || user?.role === "super_admin") {
     isAllowed = true;
-  } else if (order.userId) {
-    if (user?.id === order.userId) {
-      isAllowed = true;
-    }
-  } else {
+  } else if (userOwnsOrder(order, user)) {
+    isAllowed = true;
+  } else if (!order.userId) {
     // Guest order: timing-safe token validation or legacy matching guest session
     let orderSession = order.sessionId;
     if (!orderSession && order.addressSnapshot) {
@@ -171,11 +170,9 @@ export async function POST(request: Request, context: { params: Promise<{ orderN
   let isAllowed = false;
   if (user?.role === "admin" || user?.role === "super_admin") {
     isAllowed = true;
-  } else if (order.userId) {
-    if (user?.id === order.userId) {
-      isAllowed = true;
-    }
-  } else {
+  } else if (userOwnsOrder(order, user)) {
+    isAllowed = true;
+  } else if (!order.userId) {
     let orderSession = order.sessionId;
     if (!orderSession && order.addressSnapshot) {
       try {

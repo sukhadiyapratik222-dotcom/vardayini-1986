@@ -1,21 +1,23 @@
 import { NextResponse } from "next/server";
-import { desc, eq, or, sql } from "drizzle-orm";
+import { desc, eq, inArray, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { orderItems, orders, returnRequests } from "@/db/schema";
 import { getAuthUser } from "@/lib/auth";
 import { ensureSeeded } from "@/db/seed";
+import { getPhoneMatchVariants } from "@/lib/order-utils";
 
 export const dynamic = "force-dynamic";
 
 const RETURN_WINDOW_MS = 24 * 60 * 60 * 1000;
 
-export async function GET() {
+export async function GET(request: Request) {
   await ensureSeeded();
-  const auth = await getAuthUser();
+  const auth = await getAuthUser(request);
   if (!auth) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const phoneVariants = getPhoneMatchVariants(auth.phone);
   // 1. Fetch user orders
   const userOrders = await db
     .select({
@@ -48,8 +50,8 @@ export async function GET() {
     })
     .from(orders)
     .where(
-      auth.phone
-        ? or(eq(orders.userId, auth.id), eq(orders.guestPhone, auth.phone))
+      phoneVariants.length > 0
+        ? or(eq(orders.userId, auth.id), inArray(orders.guestPhone, phoneVariants))
         : eq(orders.userId, auth.id)
     )
     .orderBy(desc(orders.createdAt));

@@ -5,6 +5,7 @@ import { addresses, cartItems, coupons, orderItems, orders, orderStatusHistory, 
 import { getAuthUser, getCartSessionId, getCouponCode, setCouponCode, requireAdmin } from "@/lib/auth";
 import { loadCartLines } from "@/lib/cart";
 import { calcTotals, unitPrice } from "@/lib/money";
+import { getPhoneMatchVariants } from "@/lib/order-utils";
 import { ensureSeeded } from "@/db/seed";
 import { readJsonSafe, isValidPhone, isValidPincode, AddressSchema } from "@/lib/validation";
 import { recordAdminNotification, notifyCustomerOrderStatus } from "@/lib/notifications";
@@ -128,12 +129,18 @@ export async function GET(request: Request) {
     return Response.json({ error: "Please log in." }, { status: 401, headers: { "Cache-Control": "no-store, private" } });
   }
 
+  const phoneVariants = getPhoneMatchVariants(user.phone);
+  const ownerFilter =
+    phoneVariants.length > 0
+      ? or(eq(orders.userId, user.id), inArray(orders.guestPhone, phoneVariants))
+      : eq(orders.userId, user.id);
+
+  let rows: any[] = [];
   try {
-    const rows = await db.select().from(orders).where(eq(orders.userId, user.id)).orderBy(desc(orders.createdAt));
-    return Response.json({ orders: rows }, { headers: { "Cache-Control": "no-store, private" } });
+    rows = await db.select().from(orders).where(ownerFilter).orderBy(desc(orders.createdAt));
   } catch (err) {
     console.warn("Direct user orders select failed, falling back to explicit fields:", err);
-    const rows = await db
+    rows = await db
       .select({
         id: orders.id,
         orderNumber: orders.orderNumber,
@@ -149,6 +156,7 @@ export async function GET(request: Request) {
         couponCode: orders.couponCode,
         addressSnapshot: orders.addressSnapshot,
         deliverySlot: orders.deliverySlot,
+        fulfillmentType: orders.fulfillmentType,
         paymentMethod: orders.paymentMethod,
         paymentStatus: orders.paymentStatus,
         returnStatus: orders.returnStatus,
@@ -160,10 +168,24 @@ export async function GET(request: Request) {
         createdAt: orders.createdAt,
       })
       .from(orders)
-      .where(eq(orders.userId, user.id))
+      .where(ownerFilter)
       .orderBy(desc(orders.createdAt));
-    return Response.json({ orders: rows }, { headers: { "Cache-Control": "no-store, private" } });
   }
+
+  if (rows.length > 0) {
+    try {
+      const orderIds = rows.map((r) => r.id);
+      const allItems = await db.select().from(orderItems).where(inArray(orderItems.orderId, orderIds));
+      const itemsByOrder = new Map<number, typeof allItems>();
+      for (const it of allItems) {
+        if (!itemsByOrder.has(it.orderId)) itemsByOrder.set(it.orderId, []);
+        itemsByOrder.get(it.orderId)!.push(it);
+      }
+      rows = rows.map((r) => ({ ...r, items: itemsByOrder.get(r.id) || [] }));
+    } catch {}
+  }
+
+  return Response.json({ orders: rows }, { headers: { "Cache-Control": "no-store, private" } });
 }
 
 export async function POST(request: Request) {

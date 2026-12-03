@@ -1269,8 +1269,8 @@ export default function AdminDashboardPage() {
       />
 
       {/* Top Brand Announcement Banner matching Storefront */}
-      <header className="bg-[#0b2f8a] text-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 text-xs">
+      <header className="sticky top-0 z-40 w-full bg-[#0b2f8a] text-white">
+        <div className="w-full flex items-center justify-between gap-4 px-5 py-1.5 text-xs">
           <p className="hidden sm:block text-white/80">
             Kalol · Established 1986 · 100% Shuddh Desi Ghee
           </p>

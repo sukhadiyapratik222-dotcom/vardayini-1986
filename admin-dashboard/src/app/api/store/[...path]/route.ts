@@ -11,7 +11,7 @@ interface RouteContext {
   params: Promise<{ path: string[] }>;
 }
 
-function getLocalSqliteDb() {
+function getLocalSqliteDb(): any {
   // SQLite fallback is not supported in this environment; return null to avoid MODULE_NOT_FOUND errors.
   return null;
 }

@@ -6,16 +6,12 @@ const globalForMongo = globalThis as unknown as {
   __mongoConnectPromise?: Promise<Db | null>;
 };
 
-export const DEFAULT_ATLAS_URI =
-  "mongodb+srv://Vercel-Admin-vvardayini-sweets:ySIyMNTXmSNgSO8g@vvardayini-sweets.zd9rfo6.mongodb.net/vardayini-sweets?retryWrites=true&w=majority";
-
 export function resolveMongoUri(): string {
   if (process.env.MONGODB_URI && process.env.MONGODB_URI.trim()) {
     return process.env.MONGODB_URI.trim();
   }
-  // On Vercel or production environments, automatically connect to the Atlas cluster
   if (process.env.VERCEL === "1" || process.env.NODE_ENV === "production") {
-    return DEFAULT_ATLAS_URI;
+    return "";
   }
   return "mongodb://127.0.0.1:27017/vardayini_sweets";
 }
@@ -339,15 +335,16 @@ export async function syncProductToMongo(product: {
   try {
     const db = await getMongoDb();
     if (!db) return;
+    const { createdAt: _createdAt, ...productFields } = product as Record<string, any>;
     await db.collection("products").updateOne(
       { slug: product.slug },
       {
         $set: {
-          ...product,
+          ...productFields,
           updatedAt: new Date(),
         },
         $setOnInsert: {
-          createdAt: new Date(),
+          createdAt: _createdAt || new Date(),
         },
       },
       { upsert: true }

@@ -5,6 +5,7 @@ import { getAuthUser } from "@/lib/auth";
 import { ensureSeeded } from "@/db/seed";
 import { readJsonSafe } from "@/lib/validation";
 import { logOrderStatusHistory } from "@/lib/invoice";
+import { userOwnsOrder } from "@/lib/order-utils";
 import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +28,7 @@ export const INELIGIBLE_REASONS: Record<string, string> = {
 
 async function verifyOrderAccess(order: any, user: any): Promise<boolean> {
   if (user?.role === "admin" || user?.role === "super_admin") return true;
-  if (order.userId && user?.id === order.userId) return true;
+  if (userOwnsOrder(order, user)) return true;
 
   const cookieStore = await cookies();
   const guestCartId = cookieStore.get("vs_cart")?.value;
@@ -59,7 +60,7 @@ export async function GET(
     return Response.json({ error: "Order not found" }, { status: 404 });
   }
 
-  const user = await getAuthUser();
+  const user = await getAuthUser(request);
   const isAllowed = await verifyOrderAccess(order, user);
   if (!isAllowed) {
     return Response.json({ error: "Not allowed" }, { status: 403 });
@@ -131,7 +132,7 @@ export async function POST(
   }
 
   // Authorization / IDOR Protection
-  const user = await getAuthUser();
+  const user = await getAuthUser(request);
   const isAllowed = await verifyOrderAccess(order, user);
   if (!isAllowed) {
     return Response.json({ error: "Not allowed" }, { status: 403 });
