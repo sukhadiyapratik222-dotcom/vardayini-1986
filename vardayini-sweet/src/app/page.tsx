@@ -11,11 +11,30 @@ import {
   DEFAULT_VERIFIED_REVIEWS,
 } from "@/lib/reviews-data";
 import { safeIsoDate } from "@/lib/kitchen-cam";
+import { requireAdmin } from "@/lib/auth";
+import { getHomepageStateForMode } from "@/lib/homepage-studio";
+import { verifyPreviewToken } from "@/lib/homepage-preview-token";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ preview?: string; previewToken?: string }>;
+}) {
   await ensureSeeded();
+  const resolvedParams = searchParams ? await searchParams : {};
+  let previewMode: "published" | "draft" = "published";
+  if (resolvedParams?.preview === "draft") {
+    if (verifyPreviewToken(resolvedParams.previewToken)) {
+      previewMode = "draft";
+    } else {
+      const adminCheck = await requireAdmin().catch(() => ({ error: "Unauthorized" }));
+      if (!("error" in adminCheck) || !adminCheck.error) {
+        previewMode = "draft";
+      }
+    }
+  }
   const uiConfig = getUiConfigSafe();
   const specialConfig = uiConfig?.specialItems ?? {
     enabled: true,
@@ -124,6 +143,8 @@ export default async function HomePage() {
     },
   };
 
+  const homepageState = getHomepageStateForMode(enrichedUiConfig, previewMode);
+
   return (
     <main className="w-full min-h-screen">
       <HomePageClient
@@ -135,6 +156,8 @@ export default async function HomePage() {
         stores={storeRows}
         reviews={uniqueReviews}
         uiConfig={enrichedUiConfig}
+        homepageState={homepageState}
+        isPreview={previewMode === "draft"}
       />
     </main>
   );

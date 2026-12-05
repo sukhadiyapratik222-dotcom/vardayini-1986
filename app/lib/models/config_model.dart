@@ -500,6 +500,76 @@ class MobileManagementConfig {
   }
 }
 
+class HomepageCustomSectionModel {
+  final String id;
+  final String label;
+  final bool enabled;
+  final String layoutVariant;
+  final String badge;
+  final String title;
+  final String subtitle;
+  final String buttonText;
+  final String buttonUrl;
+  final String imageUrl;
+  final String bgStyle;
+  final String textColor;
+  final String position;
+  final String startAt;
+  final String endAt;
+
+  HomepageCustomSectionModel({
+    required this.id,
+    required this.label,
+    required this.enabled,
+    this.layoutVariant = 'text_only',
+    this.badge = '',
+    this.title = '',
+    this.subtitle = '',
+    this.buttonText = '',
+    this.buttonUrl = '',
+    this.imageUrl = '',
+    this.bgStyle = 'cream',
+    this.textColor = 'dark',
+    this.position = 'after_hero',
+    this.startAt = '',
+    this.endAt = '',
+  });
+
+  bool get isCurrentlyScheduled {
+    final now = DateTime.now();
+    if (startAt.isNotEmpty) {
+      final s = DateTime.tryParse(startAt);
+      if (s != null && now.isBefore(s)) return false;
+    }
+    if (endAt.isNotEmpty) {
+      final e = DateTime.tryParse(endAt);
+      if (e != null && now.isAfter(e)) return false;
+    }
+    return true;
+  }
+
+  factory HomepageCustomSectionModel.fromMap(Map<String, dynamic> map) {
+    final content = map['content'] as Map<String, dynamic>? ?? {};
+    return HomepageCustomSectionModel(
+      id: map['id']?.toString() ?? '',
+      label: map['label']?.toString() ?? '',
+      enabled: map['enabled'] != false,
+      layoutVariant: map['layoutVariant']?.toString() ?? 'text_only',
+      badge: content['badge']?.toString() ?? '',
+      title: content['title']?.toString() ?? map['label']?.toString() ?? '',
+      subtitle: content['subtitle']?.toString() ?? '',
+      buttonText: content['buttonText']?.toString() ?? '',
+      buttonUrl: content['buttonUrl']?.toString() ?? '',
+      imageUrl: content['imageUrl']?.toString() ?? '',
+      bgStyle: content['bgStyle']?.toString() ?? 'cream',
+      textColor: content['textColor']?.toString() ?? 'dark',
+      position: content['position']?.toString() ?? 'after_hero',
+      startAt: content['startAt']?.toString() ?? '',
+      endAt: content['endAt']?.toString() ?? '',
+    );
+  }
+}
+
 class MobileConfigModel {
   final String appName;
   final String primaryColor;
@@ -515,6 +585,7 @@ class MobileConfigModel {
   final List<BannerModel> banners;
   final List<String> sectionsOrder;
   final MobileManagementConfig mobileManagement;
+  final List<HomepageCustomSectionModel> customHomepageSections;
 
   MobileConfigModel({
     required this.appName,
@@ -531,6 +602,7 @@ class MobileConfigModel {
     this.banners = const [],
     required this.sectionsOrder,
     required this.mobileManagement,
+    this.customHomepageSections = const [],
   });
 
   Color get primaryColorValue => parseHexColor(primaryColor, const Color(0xFF0B1B4F));
@@ -594,6 +666,16 @@ class MobileConfigModel {
             ? mobileMgmt.announcement.text
             : 'Free delivery on orders above ₹${freeDeliveryVal.toInt()} • Code: $promoCode');
 
+    final studioPub = json['homepageStudio']?['published'] as Map<String, dynamic>?;
+    final activeTpl = studioPub?['activeTemplate']?.toString() ?? 'warm-cream';
+    final tplSections = (studioPub?['templates']?[activeTpl]?['sections'] as List<dynamic>?) ?? [];
+    final parsedCustomSections = tplSections
+        .whereType<Map<String, dynamic>>()
+        .where((s) => s['isCustom'] == true && s['enabled'] != false)
+        .map((s) => HomepageCustomSectionModel.fromMap(s))
+        .where((s) => s.isCurrentlyScheduled)
+        .toList();
+
     return MobileConfigModel(
       appName: json['storeInfo']?['name']?.toString() ?? 'Vardayini Sweets',
       primaryColor: theme['primaryColor']?.toString() ?? theme['primary_color']?.toString() ?? mobileMgmt.theme.primaryColor,
@@ -611,6 +693,7 @@ class MobileConfigModel {
       sectionsOrder: (json['sections_order'] as List<dynamic>?)?.map((e) => e.toString()).toList() ??
           ['banners', 'categories', 'bestsellers', 'special_items', 'legacy_story', 'outlets'],
       mobileManagement: mobileMgmt,
+      customHomepageSections: parsedCustomSections,
     );
   }
 

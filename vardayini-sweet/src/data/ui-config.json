@@ -1419,5 +1419,791 @@
         "icon": "🪔"
       }
     ]
+  },
+  "themePreset": "merged_hybrid",
+  "homeSections": [
+    {
+      "id": "hero",
+      "label": "Hero Banner",
+      "enabled": true,
+      "order": 1,
+      "variant": "warm_cream"
+    },
+    {
+      "id": "categories",
+      "label": "Browse by Category",
+      "enabled": true,
+      "order": 2,
+      "variant": "royal_navy"
+    },
+    {
+      "id": "specialItems",
+      "label": "Our Special Items",
+      "enabled": true,
+      "order": 3,
+      "variant": "royal_navy"
+    },
+    {
+      "id": "bestsellers",
+      "label": "Customer Bestsellers",
+      "enabled": true,
+      "order": 4,
+      "variant": "royal_navy"
+    },
+    {
+      "id": "ourStory",
+      "label": "Our Story (75 Years)",
+      "enabled": true,
+      "order": 5,
+      "variant": "royal_navy"
+    },
+    {
+      "id": "tasteQuiz",
+      "label": "Taste Quiz",
+      "enabled": true,
+      "order": 6,
+      "variant": "royal_navy"
+    },
+    {
+      "id": "testimonials",
+      "label": "Customer Testimonials",
+      "enabled": true,
+      "order": 7,
+      "variant": "royal_navy"
+    }
+  ],
+  "homepageStudio": {
+    "published": {
+      "activeTemplate": "warm-cream",
+      "templates": {
+        "warm-cream": {
+          "sections": [
+            {
+              "id": "hero",
+              "label": "Classic Heritage Hero",
+              "enabled": true,
+              "layoutVariant": "split",
+              "spacing": "normal"
+            },
+            {
+              "id": "marquee",
+              "label": "Product List Marquee",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "compact"
+            },
+            {
+              "id": "categories",
+              "label": "Shop By Category Strip",
+              "enabled": true,
+              "layoutVariant": "strip",
+              "spacing": "normal"
+            },
+            {
+              "id": "special_items",
+              "label": "Our Special Items",
+              "enabled": true,
+              "layoutVariant": "carousel",
+              "spacing": "normal"
+            },
+            {
+              "id": "bestsellers",
+              "label": "Customer Bestsellers",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "weekly_slogans",
+              "label": "Weekly Slogans",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "festival_collections",
+              "label": "Festival Collections",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal",
+              "onlyInTemplate": "warm-cream"
+            },
+            {
+              "id": "culinary_experience",
+              "label": "Culinary Experience",
+              "enabled": true,
+              "layoutVariant": "split",
+              "spacing": "normal"
+            },
+            {
+              "id": "custom_1796465853782",
+              "label": "New Custom Section",
+              "enabled": true,
+              "layoutVariant": "cards",
+              "spacing": "normal",
+              "isCustom": true,
+              "content": {
+                "badge": "SPECIAL",
+                "title": "New Custom Section",
+                "subtitle": "Add your custom message or promotion here.",
+                "buttonText": "Explore",
+                "buttonUrl": "/shop",
+                "imageUrl": "/uploads/1796469516267-dussehra-jalebi.jpg",
+                "bgStyle": "navy",
+                "textColor": "light",
+                "position": "after_hero"
+              }
+            },
+            {
+              "id": "taste_quiz",
+              "label": "Taste Quiz CTA",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "kitchen_cam",
+              "label": "Live Kitchen Cam",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "outlets",
+              "label": "Our Outlets",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "testimonials",
+              "label": "Customer Testimonials",
+              "enabled": true,
+              "layoutVariant": "carousel",
+              "spacing": "normal"
+            }
+          ],
+          "appearance": {
+            "backgroundColor": "#fdfcfa",
+            "surfaceColor": "#ffffff",
+            "accentColor": "#0b2f8a",
+            "textColor": "#182230",
+            "fontHeading": "Cormorant Garamond",
+            "fontBody": "Outfit",
+            "sectionSpacing": "normal",
+            "headerStyle": "shared"
+          }
+        },
+        "classic-royal-navy": {
+          "sections": [
+            {
+              "id": "hero",
+              "label": "Luxury Hero Carousel",
+              "enabled": true,
+              "layoutVariant": "luxury-carousel",
+              "spacing": "normal"
+            },
+            {
+              "id": "marquee",
+              "label": "Product List Marquee",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "compact"
+            },
+            {
+              "id": "categories",
+              "label": "Browse By Category",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "special_items",
+              "label": "Our Special Items",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "bestsellers",
+              "label": "Customer Bestsellers",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "weekly_slogans",
+              "label": "Weekly Slogans",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "festive_season",
+              "label": "Festive Season Banner",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal",
+              "onlyInTemplate": "classic-royal-navy"
+            },
+            {
+              "id": "testimonials",
+              "label": "Customer Testimonials",
+              "enabled": true,
+              "layoutVariant": "carousel",
+              "spacing": "normal"
+            },
+            {
+              "id": "culinary_experience",
+              "label": "Culinary Experience",
+              "enabled": true,
+              "layoutVariant": "split",
+              "spacing": "normal"
+            },
+            {
+              "id": "taste_quiz",
+              "label": "Taste Quiz CTA",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "kitchen_cam",
+              "label": "Live Kitchen Cam",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "outlets",
+              "label": "Our Outlets",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "custom_1796469090157",
+              "label": "New Custom Section",
+              "enabled": true,
+              "layoutVariant": "image_with_text",
+              "spacing": "normal",
+              "isCustom": true,
+              "content": {
+                "badge": "SPECIAL",
+                "title": "New Custom Section",
+                "subtitle": "Add your custom message or promotion here.",
+                "buttonText": "Explore",
+                "buttonUrl": "/shop",
+                "imageUrl": "/images/festive-hamper.jpg",
+                "bgStyle": "cream",
+                "textColor": "dark",
+                "position": "after_hero"
+              }
+            }
+          ],
+          "appearance": {
+            "backgroundColor": "#f8fafc",
+            "surfaceColor": "#ffffff",
+            "accentColor": "#0b2f8a",
+            "textColor": "#0f172a",
+            "fontHeading": "Cormorant Garamond",
+            "fontBody": "Outfit",
+            "sectionSpacing": "normal",
+            "headerStyle": "shared"
+          }
+        }
+      },
+      "publishedAt": "2026-12-05T12:18:34.810Z",
+      "publishedBy": "admin@vardayini.com",
+      "updatedAt": "2026-12-05T11:16:29.521Z"
+    },
+    "draft": {
+      "activeTemplate": "warm-cream",
+      "templates": {
+        "warm-cream": {
+          "sections": [
+            {
+              "id": "hero",
+              "label": "Classic Heritage Hero",
+              "enabled": true,
+              "layoutVariant": "split",
+              "spacing": "normal"
+            },
+            {
+              "id": "marquee",
+              "label": "Product List Marquee",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "compact"
+            },
+            {
+              "id": "categories",
+              "label": "Shop By Category Strip",
+              "enabled": true,
+              "layoutVariant": "strip",
+              "spacing": "normal"
+            },
+            {
+              "id": "special_items",
+              "label": "Our Special Items",
+              "enabled": true,
+              "layoutVariant": "carousel",
+              "spacing": "normal"
+            },
+            {
+              "id": "bestsellers",
+              "label": "Customer Bestsellers",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "weekly_slogans",
+              "label": "Weekly Slogans",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "festival_collections",
+              "label": "Festival Collections",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal",
+              "onlyInTemplate": "warm-cream"
+            },
+            {
+              "id": "culinary_experience",
+              "label": "Culinary Experience",
+              "enabled": true,
+              "layoutVariant": "split",
+              "spacing": "normal"
+            },
+            {
+              "id": "custom_1796465853782",
+              "label": "New Custom Section",
+              "enabled": true,
+              "layoutVariant": "cards",
+              "spacing": "normal",
+              "isCustom": true,
+              "content": {
+                "badge": "SPECIAL",
+                "title": "New Custom Section",
+                "subtitle": "Add your custom message or promotion here.",
+                "buttonText": "Explore",
+                "buttonUrl": "/shop",
+                "imageUrl": "/uploads/1796469516267-dussehra-jalebi.jpg",
+                "bgStyle": "navy",
+                "textColor": "light",
+                "position": "after_hero"
+              }
+            },
+            {
+              "id": "taste_quiz",
+              "label": "Taste Quiz CTA",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "kitchen_cam",
+              "label": "Live Kitchen Cam",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "outlets",
+              "label": "Our Outlets",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "testimonials",
+              "label": "Customer Testimonials",
+              "enabled": true,
+              "layoutVariant": "carousel",
+              "spacing": "normal"
+            }
+          ],
+          "appearance": {
+            "backgroundColor": "#fdfcfa",
+            "surfaceColor": "#ffffff",
+            "accentColor": "#0b2f8a",
+            "textColor": "#182230",
+            "fontHeading": "Cormorant Garamond",
+            "fontBody": "Outfit",
+            "sectionSpacing": "normal",
+            "headerStyle": "shared"
+          }
+        },
+        "classic-royal-navy": {
+          "sections": [
+            {
+              "id": "hero",
+              "label": "Luxury Hero Carousel",
+              "enabled": true,
+              "layoutVariant": "luxury-carousel",
+              "spacing": "normal"
+            },
+            {
+              "id": "marquee",
+              "label": "Product List Marquee",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "compact"
+            },
+            {
+              "id": "categories",
+              "label": "Browse By Category",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "special_items",
+              "label": "Our Special Items",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "bestsellers",
+              "label": "Customer Bestsellers",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "weekly_slogans",
+              "label": "Weekly Slogans",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "festive_season",
+              "label": "Festive Season Banner",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal",
+              "onlyInTemplate": "classic-royal-navy"
+            },
+            {
+              "id": "testimonials",
+              "label": "Customer Testimonials",
+              "enabled": true,
+              "layoutVariant": "carousel",
+              "spacing": "normal"
+            },
+            {
+              "id": "culinary_experience",
+              "label": "Culinary Experience",
+              "enabled": true,
+              "layoutVariant": "split",
+              "spacing": "normal"
+            },
+            {
+              "id": "taste_quiz",
+              "label": "Taste Quiz CTA",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "kitchen_cam",
+              "label": "Live Kitchen Cam",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "outlets",
+              "label": "Our Outlets",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "custom_1796469090157",
+              "label": "New Custom Section",
+              "enabled": true,
+              "layoutVariant": "image_with_text",
+              "spacing": "normal",
+              "isCustom": true,
+              "content": {
+                "badge": "SPECIAL",
+                "title": "New Custom Section",
+                "subtitle": "Add your custom message or promotion here.",
+                "buttonText": "Explore",
+                "buttonUrl": "/shop",
+                "imageUrl": "/images/festive-hamper.jpg",
+                "bgStyle": "cream",
+                "textColor": "dark",
+                "position": "after_hero"
+              }
+            }
+          ],
+          "appearance": {
+            "backgroundColor": "#f8fafc",
+            "surfaceColor": "#ffffff",
+            "accentColor": "#0b2f8a",
+            "textColor": "#0f172a",
+            "fontHeading": "Cormorant Garamond",
+            "fontBody": "Outfit",
+            "sectionSpacing": "normal",
+            "headerStyle": "shared"
+          }
+        }
+      },
+      "publishedAt": "2026-12-05T12:18:34.810Z",
+      "publishedBy": "admin@vardayini.com",
+      "updatedAt": "2026-12-05T11:16:29.521Z"
+    },
+    "previousPublished": {
+      "activeTemplate": "warm-cream",
+      "templates": {
+        "warm-cream": {
+          "sections": [
+            {
+              "id": "hero",
+              "label": "Classic Heritage Hero",
+              "enabled": true,
+              "layoutVariant": "split",
+              "spacing": "normal"
+            },
+            {
+              "id": "marquee",
+              "label": "Product List Marquee",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "compact"
+            },
+            {
+              "id": "categories",
+              "label": "Shop By Category Strip",
+              "enabled": true,
+              "layoutVariant": "strip",
+              "spacing": "normal"
+            },
+            {
+              "id": "special_items",
+              "label": "Our Special Items",
+              "enabled": true,
+              "layoutVariant": "carousel",
+              "spacing": "normal"
+            },
+            {
+              "id": "bestsellers",
+              "label": "Customer Bestsellers",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "weekly_slogans",
+              "label": "Weekly Slogans",
+              "enabled": false,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "festival_collections",
+              "label": "Festival Collections",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal",
+              "onlyInTemplate": "warm-cream"
+            },
+            {
+              "id": "culinary_experience",
+              "label": "Culinary Experience",
+              "enabled": true,
+              "layoutVariant": "split",
+              "spacing": "normal"
+            },
+            {
+              "id": "custom_1796465853782",
+              "label": "New Custom Section",
+              "enabled": true,
+              "layoutVariant": "cards",
+              "spacing": "normal",
+              "isCustom": true,
+              "content": {
+                "badge": "SPECIAL",
+                "title": "New Custom Section",
+                "subtitle": "Add your custom message or promotion here.",
+                "buttonText": "Explore",
+                "buttonUrl": "/shop",
+                "imageUrl": "/uploads/1796469516267-dussehra-jalebi.jpg",
+                "bgStyle": "navy",
+                "textColor": "light",
+                "position": "after_hero"
+              }
+            },
+            {
+              "id": "taste_quiz",
+              "label": "Taste Quiz CTA",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "kitchen_cam",
+              "label": "Live Kitchen Cam",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "outlets",
+              "label": "Our Outlets",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "testimonials",
+              "label": "Customer Testimonials",
+              "enabled": true,
+              "layoutVariant": "carousel",
+              "spacing": "normal"
+            }
+          ],
+          "appearance": {
+            "backgroundColor": "#fdfcfa",
+            "surfaceColor": "#ffffff",
+            "accentColor": "#0b2f8a",
+            "textColor": "#182230",
+            "fontHeading": "Cormorant Garamond",
+            "fontBody": "Outfit",
+            "sectionSpacing": "normal",
+            "headerStyle": "shared"
+          }
+        },
+        "classic-royal-navy": {
+          "sections": [
+            {
+              "id": "hero",
+              "label": "Luxury Hero Carousel",
+              "enabled": true,
+              "layoutVariant": "luxury-carousel",
+              "spacing": "normal"
+            },
+            {
+              "id": "marquee",
+              "label": "Product List Marquee",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "compact"
+            },
+            {
+              "id": "categories",
+              "label": "Browse By Category",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "special_items",
+              "label": "Our Special Items",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "bestsellers",
+              "label": "Customer Bestsellers",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "weekly_slogans",
+              "label": "Weekly Slogans",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "festive_season",
+              "label": "Festive Season Banner",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal",
+              "onlyInTemplate": "classic-royal-navy"
+            },
+            {
+              "id": "testimonials",
+              "label": "Customer Testimonials",
+              "enabled": true,
+              "layoutVariant": "carousel",
+              "spacing": "normal"
+            },
+            {
+              "id": "culinary_experience",
+              "label": "Culinary Experience",
+              "enabled": true,
+              "layoutVariant": "split",
+              "spacing": "normal"
+            },
+            {
+              "id": "taste_quiz",
+              "label": "Taste Quiz CTA",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "kitchen_cam",
+              "label": "Live Kitchen Cam",
+              "enabled": true,
+              "layoutVariant": "default",
+              "spacing": "normal"
+            },
+            {
+              "id": "outlets",
+              "label": "Our Outlets",
+              "enabled": true,
+              "layoutVariant": "grid",
+              "spacing": "normal"
+            },
+            {
+              "id": "custom_1796469090157",
+              "label": "New Custom Section",
+              "enabled": true,
+              "layoutVariant": "image_with_text",
+              "spacing": "normal",
+              "isCustom": true,
+              "content": {
+                "badge": "SPECIAL",
+                "title": "New Custom Section",
+                "subtitle": "Add your custom message or promotion here.",
+                "buttonText": "Explore",
+                "buttonUrl": "/shop",
+                "imageUrl": "/images/festive-hamper.jpg",
+                "bgStyle": "cream",
+                "textColor": "dark",
+                "position": "after_hero"
+              }
+            }
+          ],
+          "appearance": {
+            "backgroundColor": "#f8fafc",
+            "surfaceColor": "#ffffff",
+            "accentColor": "#0b2f8a",
+            "textColor": "#0f172a",
+            "fontHeading": "Cormorant Garamond",
+            "fontBody": "Outfit",
+            "sectionSpacing": "normal",
+            "headerStyle": "shared"
+          }
+        }
+      },
+      "publishedAt": "2026-12-05T12:12:08.894Z",
+      "publishedBy": "admin@vardayini.com",
+      "updatedAt": "2026-12-05T11:16:29.521Z"
+    }
   }
 }

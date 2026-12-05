@@ -167,7 +167,7 @@ async function bootstrap() {
   killPortProcess(9449);
   killPortProcess(3001);
   await ensureMongoStarted();
-  store = startProcess("STORE:9449", "ai-genrated", "32"); // green
+  store = startProcess("STORE:9449", "vardayini-sweet", "32"); // green
   admin = startProcess("ADMIN:3001", "admin-dashboard", "35"); // magenta
 }
 

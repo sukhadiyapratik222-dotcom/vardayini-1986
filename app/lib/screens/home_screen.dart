@@ -12,6 +12,7 @@ import '../widgets/category_pill.dart';
 import '../widgets/product_card.dart';
 import '../widgets/section_header.dart';
 import '../widgets/sweet_image.dart';
+import '../services/api_service.dart';
 import 'about_screen.dart';
 import 'product_detail_screen.dart';
 import 'stores_screen.dart';
@@ -372,6 +373,134 @@ class HomeScreen extends StatelessWidget {
                 ),
               const SizedBox(height: 20),
             ],
+
+            // Weekly Slogan Card (matching website /api/slogans/current)
+            FutureBuilder<Map<String, dynamic>>(
+              future: ApiService().getCurrentSlogan(),
+              builder: (context, snapshot) {
+                final slogan = (snapshot.data?['data'] ?? snapshot.data?['slogan']) as Map<String, dynamic>?;
+                if (slogan == null) return const SizedBox.shrink();
+                if (slogan['settings'] is Map && slogan['settings']['enabled'] == false) {
+                  return const SizedBox.shrink();
+                }
+                final title = (slogan['text'] ?? slogan['sloganText'] ?? slogan['title'] ?? '').toString();
+                if (title.isEmpty) return const SizedBox.shrink();
+                final sub = (slogan['subText'] ?? slogan['subtext'] ?? slogan['description'] ?? '').toString();
+                return Container(
+                  margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF071C54), AppTheme.royalBlue],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppTheme.saffronGold.withValues(alpha: 0.45)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppTheme.saffronGold,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: const Text(
+                          'WEEKLY SLOGAN',
+                          style: TextStyle(
+                            color: Color(0xFF071C54),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      if (sub.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          sub,
+                          style: const TextStyle(color: Colors.white70, fontSize: 12),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              },
+            ),
+
+            // Custom Homepage Studio Sections (from admin Homepage Studio)
+            ...configProv.config.customHomepageSections.map((sec) {
+              final isNavy = sec.bgStyle == 'navy';
+              final bgColor = isNavy
+                  ? AppTheme.royalBlue
+                  : sec.bgStyle == 'gold'
+                      ? const Color(0xFFFBF3DB)
+                      : sec.bgStyle == 'white'
+                          ? Colors.white
+                          : const Color(0xFFFAF6EE);
+              final fgColor = isNavy ? Colors.white : AppTheme.royalBlue;
+              return Container(
+                margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: bgColor,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: AppTheme.borderLight),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (sec.badge.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppTheme.saffronGold,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          sec.badge.toUpperCase(),
+                          style: const TextStyle(
+                            color: Color(0xFF071C54),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    if (sec.title.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        sec.title,
+                        style: TextStyle(
+                          color: fgColor,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                    if (sec.subtitle.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        sec.subtitle,
+                        style: TextStyle(
+                          color: isNavy ? Colors.white70 : AppTheme.textMuted,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              );
+            }),
 
             // 6. Signature Best Sellers (Managed by Admin Mobile View)
             if (mobile.bestsellers.enabled) ...[

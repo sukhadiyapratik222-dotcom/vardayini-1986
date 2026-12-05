@@ -636,6 +636,8 @@ class ApiService {
   // --- Taste Quiz Endpoints ---
   Future<Map<String, dynamic>> getQuizQuestions() => get('/quiz/questions');
 
+  Future<Map<String, dynamic>> getCurrentSlogan() => get('/slogans/current');
+
   Future<Map<String, dynamic>> matchQuiz(Map<String, dynamic> answers) async {
     final sessionId = await getCartSessionId();
     return post('/quiz/match', {

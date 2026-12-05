@@ -1,0 +1,18 @@
+{
+  "name": "vardayini-sweet-mart",
+  "version": "1.0.0",
+  "description": "Vardayini Sweet Mart storefront — authentic Gujarati mithai, farsan, dry fruit sweets, and store pickup.",
+  "endpoint": "https://vardaynisweet.com/api",
+  "capabilities": {
+    "tools": [
+      {
+        "name": "search_products",
+        "description": "Search Vardayini Sweet Mart products by keyword or category."
+      },
+      {
+        "name": "get_stores",
+        "description": "List Vardayini Sweet Mart store locations and pickup hours."
+      }
+    ]
+  }
+}

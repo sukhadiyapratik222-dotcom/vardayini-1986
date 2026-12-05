@@ -8,6 +8,7 @@ import { WarmCreamHomepage, HomepageProductData } from "@/components/warm-cream-
 import { BruvaHeritageHomepage } from "@/components/bruva-heritage-homepage";
 import { MobileArtisanalHome } from "@/components/mobile-artisanal-home";
 import { HeritageGlassHero } from "@/components/heritage-glass-hero";
+import { LuxuryHeroCarousel } from "@/components/luxury-hero-carousel";
 import { HeritageHeroBanner } from "@/components/heritage-hero-banner";
 import { ProductListMarquee } from "@/components/product-list-marquee";
 import { MainHeroSection } from "@/components/main-hero-section";
@@ -40,6 +41,9 @@ import { WeeklySloganSection } from "@/components/weekly-slogan-section";
 import { BrowseByCategorySection } from "@/components/browse-by-category-section";
 import { KitchenCamHomepageSection } from "@/components/kitchen-cam-homepage-section";
 import { TasteQuizCta } from "@/components/taste-quiz-cta";
+import { CustomHomepageSection } from "@/components/custom-homepage-section";
+import { WebMcpRegistrar } from "@/components/webmcp-registrar";
+import type { HomepageSectionConfig, HomepageStudioState } from "@/lib/homepage-studio";
 
 interface CategoryItem {
   id: number;
@@ -68,6 +72,8 @@ interface HomePageClientProps {
   stores?: any[];
   reviews?: any[];
   uiConfig?: any;
+  homepageState?: HomepageStudioState;
+  isPreview?: boolean;
 }
 
 export function HomePageClient({
@@ -79,63 +85,42 @@ export function HomePageClient({
   stores = [],
   reviews = [],
   uiConfig,
+  homepageState,
+  isPreview = false,
 }: HomePageClientProps) {
   const router = useRouter();
-  // UI Design mode: "bruva-heritage" (New Bruva-inspired Dark Roast & Gold) vs "warm-cream" vs "classic"
-  const [uiDesign, setUiDesign] = useState<"bruva-heritage" | "warm-cream" | "classic">("bruva-heritage");
-  const [mounted, setMounted] = useState(false);
+  const activeTemplate = homepageState?.activeTemplate || "warm-cream";
+  const templateConfig = homepageState?.templates?.[activeTemplate];
+  const appearance = templateConfig?.appearance;
+  const heroSection = templateConfig?.sections?.find((s) => s.id === "hero");
+  const heroVariant =
+    heroSection?.layoutVariant ||
+    (activeTemplate === "warm-cream" ? "classic-heritage" : "luxury-carousel");
+  const customSections: HomepageSectionConfig[] = (templateConfig?.sections || []).filter(
+    (s) => s.isCustom && s.enabled
+  );
+  const customAfterHero = customSections.filter((s) => (s.content?.position || "after_hero") === "after_hero");
+  const customMiddle = customSections.filter((s) => s.content?.position === "middle");
+  const customBottom = customSections.filter((s) => s.content?.position === "bottom");
 
-  useEffect(() => {
-    setMounted(true);
-    const syncTheme = () => {
-      try {
-        if (typeof window !== "undefined") {
-          const params = new URLSearchParams(window.location.search);
-          const urlTheme = params.get("ui") || params.get("theme");
-          if (urlTheme === "classic" || urlTheme === "warm-cream" || urlTheme === "bruva-heritage" || urlTheme === "bruva") {
-            const mapped = urlTheme === "bruva" ? "bruva-heritage" : (urlTheme as any);
-            setUiDesign(mapped);
-            localStorage.setItem("vsm_ui_design_theme", mapped);
-            return;
-          }
-        }
-        const saved = localStorage.getItem("vsm_ui_design_theme");
-        if (saved === "classic" || saved === "warm-cream" || saved === "bruva-heritage") {
-          setUiDesign(saved);
-        }
-      } catch {}
-    };
+  const scopedStyle = {
+    "--home-bg": appearance?.backgroundColor || (activeTemplate === "warm-cream" ? "#fdfcfa" : "#f8fafc"),
+    "--home-surface": appearance?.surfaceColor || "#ffffff",
+    "--home-accent": appearance?.accentColor || (activeTemplate === "warm-cream" ? "#dfb755" : "#0b2f8a"),
+    "--home-text": appearance?.textColor || "#182230",
+    backgroundColor: "var(--home-bg)",
+    color: "var(--home-text)",
+  } as React.CSSProperties;
 
-    syncTheme();
-    window.addEventListener("vsm_ui_theme_change", syncTheme);
-    window.addEventListener("storage", syncTheme);
-    return () => {
-      window.removeEventListener("vsm_ui_theme_change", syncTheme);
-      window.removeEventListener("storage", syncTheme);
-    };
-  }, []);
-
-  function toggleUiDesign() {
-    const next =
-      uiDesign === "bruva-heritage"
-        ? "warm-cream"
-        : uiDesign === "warm-cream"
-        ? "classic"
-        : "bruva-heritage";
-    setUiDesign(next);
-    try {
-      localStorage.setItem("vsm_ui_design_theme", next);
-      window.dispatchEvent(new Event("vsm_ui_theme_change"));
-    } catch {
-      // ignore
-    }
-  }
-
-  // 1. Bruva-Inspired Dark Roast & Gold Heritage Design (New Flagship)
-  if (uiDesign === "bruva-heritage") {
+  if (activeTemplate === "warm-cream") {
     return (
-      <>
-        {/* Mobile-First Artisanal View on Mobile Screens (< md) */}
+      <div data-home-template="warm-cream" style={scopedStyle}>
+        <WebMcpRegistrar />
+        {isPreview && (
+          <div className="bg-amber-500 text-slate-950 text-center text-xs font-bold py-1.5 px-4">
+            Draft Preview Mode — 2026 Warm Cream (not yet published to visitors)
+          </div>
+        )}
         {uiConfig?.mobileManagement?.enabled !== false && (
           <div className="block md:hidden">
             <MobileArtisanalHome
@@ -147,44 +132,6 @@ export function HomePageClient({
             />
           </div>
         )}
-
-        {/* Desktop View on Tablet & Desktop (>= md or when mobile view disabled) */}
-        <div className={uiConfig?.mobileManagement?.enabled !== false ? "hidden md:block" : "block"}>
-          <BruvaHeritageHomepage
-            categories={categories}
-            featuredProducts={featured}
-            bestsellers={bestsellers}
-            specialItemsConfig={specialItemsConfig}
-            specialProducts={specialProducts}
-            stores={stores}
-            reviews={reviews}
-            uiConfig={uiConfig}
-            onToggleUiDesign={toggleUiDesign}
-            currentUiDesign={uiDesign}
-          />
-        </div>
-      </>
-    );
-  }
-
-  // 2. Warm Cream & Deep Purple Redesign with Mobile Artisanal View for Mobile Screens
-  if (uiDesign === "warm-cream") {
-    return (
-      <>
-        {/* Mobile-First Artisanal View on Mobile Screens (< md) */}
-        {uiConfig?.mobileManagement?.enabled !== false && (
-          <div className="block md:hidden">
-            <MobileArtisanalHome
-              categories={categories}
-              featuredProducts={featured}
-              bestsellers={bestsellers}
-              stores={stores}
-              uiConfig={uiConfig}
-            />
-          </div>
-        )}
-
-        {/* Desktop View on Tablet & Desktop (>= md or when mobile view disabled) */}
         <div className={uiConfig?.mobileManagement?.enabled !== false ? "hidden md:block" : "block"}>
           <WarmCreamHomepage
             categories={categories}
@@ -195,42 +142,74 @@ export function HomePageClient({
             stores={stores}
             reviews={reviews}
             uiConfig={uiConfig}
-            onToggleUiDesign={toggleUiDesign}
-            currentUiDesign={uiDesign}
+            heroVariant={heroVariant}
+            customSections={customSections}
+            currentUiDesign="warm-cream"
           />
         </div>
-      </>
+      </div>
     );
   }
 
+  // Classic Royal Navy Template
+
   // 2. Classic Royal Navy & Gold Design
   return (
-    <div className="pb-20 w-full max-w-full overflow-x-hidden">
-
-      {/* Heritage Craftsmanship Hero Banner */}
-      <HeritageGlassHero />
-
-      {/* Artisan Product List Marquee (.bb-marquee) */}
-      <ProductListMarquee variant="basil" />
-
-      {/* Main Content Sections with balanced spacing */}
-      <div className="space-y-6 sm:space-y-10">
-        {/* Featured Showcase Section */}
-        <MainHeroSection />
-
-      {/* Elevating The Culinary Experience Pillars Section */}
-      {uiConfig?.culinaryPillars?.enabled !== false && <CulinaryExperienceSection />}
-
-      {/* Indian Festive Season Specials Showcase Section */}
-      <FestiveSeasonHomeSection />
-
-      {/* 2x2 Grid Category Showcase with Real Food Photography */}
-      {uiConfig?.browseByCategory?.enabled !== false && (
-        <BrowseByCategorySection
-          config={uiConfig?.browseByCategory}
-          subcategories={categories}
-        />
+    <div data-home-template="classic-royal-navy" style={scopedStyle} className="pb-20 w-full max-w-full overflow-x-hidden">
+      <WebMcpRegistrar />
+      {isPreview && (
+        <div className="bg-amber-500 text-slate-950 text-center text-xs font-bold py-1.5 px-4">
+          Draft Preview Mode — Classic Royal Navy (not yet published to visitors)
+        </div>
       )}
+
+      {/* Dynamic Ordered Sections for Classic Royal Navy */}
+      {(templateConfig?.sections || []).map((sec) => {
+        if (!sec.enabled) return null;
+        if (sec.isCustom) {
+          return <CustomHomepageSection key={sec.id} section={sec} template="classic-royal-navy" />;
+        }
+        switch (sec.id) {
+          case "hero":
+            return heroVariant === "classic-heritage" ? (
+              <HeritageGlassHero key={sec.id} />
+            ) : (
+              <LuxuryHeroCarousel key={sec.id} autoplayInterval={5000} />
+            );
+          case "marquee":
+            return <ProductListMarquee key={sec.id} variant="basil" />;
+          case "categories":
+            return uiConfig?.browseByCategory?.enabled !== false ? (
+              <BrowseByCategorySection
+                key={sec.id}
+                config={uiConfig?.browseByCategory}
+                subcategories={categories}
+              />
+            ) : null;
+          case "culinary_experience":
+            return uiConfig?.culinaryPillars?.enabled !== false ? (
+              <CulinaryExperienceSection key={sec.id} />
+            ) : null;
+          case "festive_season":
+            return <FestiveSeasonHomeSection key={sec.id} />;
+          case "weekly_slogans":
+            return <WeeklySloganSection key={sec.id} />;
+          case "taste_quiz":
+            return <TasteQuizCta key={sec.id} />;
+          case "kitchen_cam":
+            return <KitchenCamHomepageSection key={sec.id} />;
+          case "outlets":
+            return <OutletsSection key={sec.id} />;
+          case "testimonials":
+            return <TestimonialsSection key={sec.id} />;
+          default:
+            return null;
+        }
+      })}
+
+      {/* Main Content Sections (Special Items & Bestsellers) */}
+      <div className="space-y-6 sm:space-y-10">
+        <MainHeroSection />
 
       {/* Our Special Items Container - Placed directly above Fresh Daily Specials */}
       {specialItemsConfig?.enabled !== false && specialProducts && specialProducts.length > 0 && (

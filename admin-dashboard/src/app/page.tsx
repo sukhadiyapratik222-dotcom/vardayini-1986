@@ -46,6 +46,7 @@ import { CulinaryPillarsTab } from "@/components/culinary-pillars-tab";
 import { NewLaunchTab } from "@/components/new-launch-tab";
 import { WeeklySlogansTab } from "@/components/weekly-slogans-tab";
 import { MobileManagementTab } from "@/components/mobile-management-tab";
+import { HomepageStudioTab } from "@/components/homepage-studio-tab";
 import ReturnsTab from "@/components/returns-tab";
 import { PaymentsTab } from "@/components/payments-tab";
 
@@ -54,6 +55,7 @@ export type TabId =
   | "payments"
   | "settings"
   | "mobile-management"
+  | "homepage-studio"
   | "weekly-slogans"
   | "festivals"
   | "taste-quiz"
@@ -1007,6 +1009,12 @@ export default function AdminDashboardPage() {
   ], [orders, customers]);
 
   const marketingAndApps = useMemo<{ id: TabId; label: string; icon: string; badge?: string }[]>(() => [
+    {
+      id: "homepage-studio",
+      label: "Homepage Studio",
+      icon: "🎨",
+      badge: "2 Templates",
+    },
     {
       id: "mobile-management",
       label: "Mobile View",
@@ -2347,6 +2355,8 @@ export default function AdminDashboardPage() {
                   <AccessRestrictedCard moduleName="Category Showcase (2x2)" currentUser={currentUser} />
                 )
               )}
+
+              {activeTab === "homepage-studio" && <HomepageStudioTab />}
 
               {activeTab === "mobile-management" && (
                 isModulePermitted("mobile-management") ? (
