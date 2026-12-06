@@ -10,17 +10,17 @@ import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
 
-export const RETURN_WINDOW_HOURS = 24;
-export const RETURN_WINDOW_MS = RETURN_WINDOW_HOURS * 60 * 60 * 1000;
+const RETURN_WINDOW_HOURS = 24;
+const RETURN_WINDOW_MS = RETURN_WINDOW_HOURS * 60 * 60 * 1000;
 
-export const ELIGIBLE_REASONS: Record<string, string> = {
+const ELIGIBLE_REASONS: Record<string, string> = {
   wrong_item: "Wrong Item Delivered",
   damaged_packaging: "Damaged Packaging / Broken Seal",
   spoiled_product: "Spoiled Product / Quality Defect",
   missing_items: "Missing Item(s) in Parcel",
 };
 
-export const INELIGIBLE_REASONS: Record<string, string> = {
+const INELIGIBLE_REASONS: Record<string, string> = {
   change_of_mind: "Change of Mind / No Longer Needed",
   opened_eaten: "Opened / Partially Eaten Items",
   wrong_address: "Incorrect Delivery Address Provided",
