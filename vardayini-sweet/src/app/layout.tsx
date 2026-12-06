@@ -10,6 +10,7 @@ import "./globals.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://vardaynisweet.com"),
   title: "Vardayini Sweet Mart | Fresh handmade mithai",
   description:
     "Order kaju katli, motichoor ladoo, rasmalai and festive hampers from Vardayini Sweet Mart in Kalol, Gujarat.",

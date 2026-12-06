@@ -44,6 +44,8 @@ export async function getMongoDb(): Promise<Db | null> {
   if (isTestEnvironment()) return null;
   if (globalForMongo.__mongoDb) return globalForMongo.__mongoDb;
   if (Date.now() < mongoOfflineUntil) return null;
+  const resolvedUri = resolveMongoUri();
+  if (!resolvedUri) return null;
 
   if (!globalForMongo.__mongoConnectPromise) {
     globalForMongo.__mongoConnectPromise = (async () => {
