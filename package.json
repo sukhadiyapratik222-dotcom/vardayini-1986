@@ -17,7 +17,7 @@
     "firebase": "^13.4.0",
     "ioredis": "^6.1.0",
     "mongodb": "^7.7.0",
-    "mysql2": "^3.24.5",
+    "mysql2": "^3.26.0",
     "swiper": "^14.4.0"
   },
   "overrides": {
