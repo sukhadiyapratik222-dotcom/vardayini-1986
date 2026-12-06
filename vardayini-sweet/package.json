@@ -7,8 +7,8 @@
   },
   "scripts": {
     "dev": "next dev --webpack -p 9449",
-    "build": "next build",
-    "start": "next start -p 9449",
+    "build": "next build --webpack",
+    "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
