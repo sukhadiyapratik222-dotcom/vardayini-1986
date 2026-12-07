@@ -205,6 +205,13 @@ export default function AdminDashboardPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [currentUser, setCurrentUser] = useState<AdminUser | null>(null);
   const [loginEmail, setLoginEmail] = useState("");
+  const [showOtpReset, setShowOtpReset] = useState(false);
+  const [resetOtpSent, setResetOtpSent] = useState(false);
+  const [resetOtp, setResetOtp] = useState("");
+  const [resetOtpProof, setResetOtpProof] = useState("");
+  const [resetNewPassword, setResetNewPassword] = useState("");
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetFeedback, setResetFeedback] = useState<string | null>(null);
   const [loginPassword, setLoginPassword] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -1233,6 +1240,128 @@ export default function AdminDashboardPage() {
                   </>
                 )}
               </button>
+
+              <div className="pt-1 text-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowOtpReset((prev) => !prev);
+                    setResetFeedback(null);
+                  }}
+                  className="text-xs font-semibold text-[#0b2f8a] hover:underline mb-2"
+                >
+                  {showOtpReset
+                    ? "Back to Sign In"
+                    : "Forgot / Change Admin Password via OTP (6352119329)"}
+                </button>
+              </div>
+
+              {showOtpReset && (
+                <div className="p-3.5 rounded-xl border border-[#0b2f8a]/15 bg-[#0b2f8a]/5 space-y-2.5 text-xs">
+                  <p className="font-bold text-[#0b2f8a]">
+                    Admin Password Reset (Authorized Mobile: 6352119329)
+                  </p>
+                  {resetFeedback && (
+                    <p className="text-[11px] font-medium text-slate-700 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                      {resetFeedback}
+                    </p>
+                  )}
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      readOnly
+                      value="6352119329"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-100 text-slate-700 font-mono"
+                    />
+                    <button
+                      type="button"
+                      disabled={resetLoading}
+                      onClick={async () => {
+                        setResetLoading(true);
+                        setResetFeedback(null);
+                        try {
+                          const res = await fetch("/api/store/api/auth/admin-reset-otp", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ action: "send", phone: "6352119329" }),
+                          });
+                          const data = await res.json();
+                          if (!res.ok || !data?.success) {
+                            setResetFeedback(data?.error || "Failed to send OTP.");
+                          } else {
+                            setResetOtpSent(true);
+                            if (data.otpProof) setResetOtpProof(data.otpProof);
+                            setResetFeedback("OTP sent to 6352119329. Enter OTP and new password below.");
+                          }
+                        } catch {
+                          setResetFeedback("Could not reach storefront server.");
+                        } finally {
+                          setResetLoading(false);
+                        }
+                      }}
+                      className="shrink-0 px-3 py-2 rounded-lg bg-[#0b2f8a] text-white font-bold disabled:opacity-50"
+                    >
+                      {resetOtpSent ? "Resend OTP" : "Send OTP"}
+                    </button>
+                  </div>
+                  {resetOtpSent && (
+                    <div className="space-y-2">
+                      <input
+                        type="text"
+                        placeholder="Enter OTP from 6352119329"
+                        value={resetOtp}
+                        onChange={(e) => setResetOtp(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                      />
+                      <input
+                        type="password"
+                        placeholder="New Password (min 8 characters)"
+                        value={resetNewPassword}
+                        onChange={(e) => setResetNewPassword(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-slate-300"
+                      />
+                      <button
+                        type="button"
+                        disabled={resetLoading}
+                        onClick={async () => {
+                          setResetLoading(true);
+                          setResetFeedback(null);
+                          try {
+                            const res = await fetch("/api/store/api/auth/admin-reset-otp", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({
+                                action: "reset",
+                                phone: "6352119329",
+                                email: loginEmail || "admin@vardayini.com",
+                                otp: resetOtp,
+                                otpProof: resetOtpProof,
+                                newPassword: resetNewPassword,
+                              }),
+                            });
+                            const data = await res.json();
+                            if (!res.ok || !data?.success) {
+                              setResetFeedback(data?.error || "Failed to reset password.");
+                            } else {
+                              setResetFeedback(data.message || "Password updated! You can now sign in.");
+                              setResetOtpSent(false);
+                              setResetOtp("");
+                              setResetNewPassword("");
+                            }
+                          } catch {
+                            setResetFeedback("Could not reach storefront server.");
+                          } finally {
+                            setResetLoading(false);
+                          }
+                        }}
+                        className="w-full py-2 rounded-lg bg-emerald-600 text-white font-bold disabled:opacity-50"
+                      >
+                        Verify OTP & Change Password
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="pt-1 text-center">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px] text-slate-600 font-medium">
