@@ -134,7 +134,7 @@ export const RegisterSchema = z
       .max(64, "Password cannot exceed 64 characters.")
       .regex(
         PASSWORD_COMPLEXITY_REGEX,
-        "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character (@$!%*?&#^_-)."
+        "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character (no spaces)."
       )
       .refine(
         (val) => !BLOCKED_COMMON_PASSWORDS.has(val.toLowerCase()),

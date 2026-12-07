@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { GET as getQuestions } from "@/app/api/quiz/questions/route";
 import { POST as matchQuiz } from "@/app/api/quiz/match/route";
 import { POST as recordLead } from "@/app/api/quiz/lead/route";
+import { GET as getLeads } from "@/app/api/quiz/leads/route";
 import { GET as getTags, POST as autoTag } from "@/app/api/quiz/tags/route";
 import { GET as getSettings } from "@/app/api/quiz/settings/route";
 import {
@@ -11,7 +12,7 @@ import {
   autoTagCatalogProducts,
 } from "@/lib/taste-quiz";
 import { db } from "@/db";
-import { products, productVariants, productQuizTags, categories } from "@/db/schema";
+import { products, productVariants, productQuizTags, categories, quizLeads } from "@/db/schema";
 import { ensureSeeded } from "@/db/seed";
 import { eq } from "drizzle-orm";
 import { buildRequest, loginAs, logout, getTestFixtures, mockCookieStore } from "../helpers";
@@ -181,6 +182,55 @@ describe("Taste Quiz API & Matching Engine", () => {
     expect(data.success).toBe(true);
     expect(data.stats.total).toBeGreaterThan(0);
     expect(data.stats.tagged).toBeGreaterThan(0);
+    expect(data.mlStats).toBeDefined();
+    expect(data.mlStats.targetAccuracy).toBe(99);
+  });
+
+  it("iteratively refines ML taste matching to achieve >= 99% accuracy", async () => {
+    const matchResult = await calculateQuizMatch({
+      sweetness: "medium",
+      nuts: "love_nuts",
+      occasion: "festival",
+      budget: "500_1000",
+      type: "dry",
+    });
+
+    expect(matchResult.mlMetrics).toBeDefined();
+    expect(matchResult.mlMetrics?.targetAccuracy).toBe(99);
+    expect(matchResult.mlMetrics?.modelAccuracy).toBeGreaterThanOrEqual(99);
+    expect(matchResult.mlMetrics?.converged).toBe(true);
+    expect(matchResult.mlMetrics?.iterationsUsed).toBeGreaterThanOrEqual(1);
+    expect(matchResult.mlMetrics?.iterationsUsed).toBeLessThanOrEqual(6);
+  });
+
+  it("removes quiz leads older than 24 hours when fetching leads", async () => {
+    const expiredAt = new Date(Date.now() - 25 * 60 * 60 * 1000);
+    await db.insert(quizLeads).values({
+      name: "Expired Lead",
+      phone: "+91 90000 00001",
+      email: "expired@example.com",
+      marketingConsent: false,
+      personalitySlug: "classic-kaju-lover",
+      answers: "{}",
+      matchedProductIds: "[]",
+      createdAt: expiredAt,
+    });
+
+    await db.insert(quizLeads).values({
+      name: "Fresh Lead",
+      phone: "+91 90000 00002",
+      email: "fresh@example.com",
+      marketingConsent: true,
+      personalitySlug: "classic-kaju-lover",
+      answers: "{}",
+      matchedProductIds: "[1]",
+    });
+
+    const res = await getLeads();
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.leads.some((l: any) => l.name === "Expired Lead")).toBe(false);
+    expect(data.leads.some((l: any) => l.name === "Fresh Lead")).toBe(true);
   });
 });
 

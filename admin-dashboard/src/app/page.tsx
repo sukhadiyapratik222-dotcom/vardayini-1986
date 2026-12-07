@@ -1023,12 +1023,6 @@ export default function AdminDashboardPage() {
       badge: "2 Templates",
     },
     {
-      id: "mobile-management",
-      label: "Mobile View",
-      icon: "📱",
-      badge: "App Studio :5050",
-    },
-    {
       id: "sms-wallet",
       label: "SMS Wallet & Credits",
       icon: "💬",

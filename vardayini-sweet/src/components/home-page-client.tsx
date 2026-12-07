@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { WarmCreamHomepage, HomepageProductData } from "@/components/warm-cream-homepage";
 import { BruvaHeritageHomepage } from "@/components/bruva-heritage-homepage";
-import { MobileArtisanalHome } from "@/components/mobile-artisanal-home";
 import { HeritageGlassHero } from "@/components/heritage-glass-hero";
 import { LuxuryHeroCarousel } from "@/components/luxury-hero-carousel";
 import { HeritageHeroBanner } from "@/components/heritage-hero-banner";
@@ -123,32 +122,19 @@ export function HomePageClient({
             Draft Preview Mode — 2026 Warm Cream (not yet published to visitors)
           </div>
         )}
-        {uiConfig?.mobileManagement?.enabled !== false && (
-          <div className="block md:hidden">
-            <MobileArtisanalHome
-              categories={categories}
-              featuredProducts={featured}
-              bestsellers={bestsellers}
-              stores={stores}
-              uiConfig={uiConfig}
-            />
-          </div>
-        )}
-        <div className={uiConfig?.mobileManagement?.enabled !== false ? "hidden md:block" : "block"}>
-          <WarmCreamHomepage
-            categories={categories}
-            featuredProducts={featured}
-            bestsellers={bestsellers}
-            specialItemsConfig={specialItemsConfig}
-            specialProducts={specialProducts}
-            stores={stores}
-            reviews={reviews}
-            uiConfig={uiConfig}
-            heroVariant={heroVariant}
-            customSections={customSections}
-            currentUiDesign="warm-cream"
-          />
-        </div>
+        <WarmCreamHomepage
+          categories={categories}
+          featuredProducts={featured}
+          bestsellers={bestsellers}
+          specialItemsConfig={specialItemsConfig}
+          specialProducts={specialProducts}
+          stores={stores}
+          reviews={reviews}
+          uiConfig={uiConfig}
+          heroVariant={heroVariant}
+          customSections={customSections}
+          currentUiDesign="warm-cream"
+        />
       </div>
     );
   }

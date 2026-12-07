@@ -17,17 +17,16 @@ export async function POST(request: NextRequest) {
 
     const matchResult = await calculateQuizMatch(answers);
 
-    // Save user quiz result for returning visitors
-    if (userId || sessionId) {
-      await saveUserQuizResult({
-        userId: userId ? Number(userId) : null,
-        sessionId: sessionId || null,
-        personalitySlug: matchResult.personality.slug,
-        personalityName: matchResult.personality.name,
-        answers,
-        matchedProducts: matchResult.matches,
-      });
-    }
+    // Save user quiz result and ML telemetry in DB for returning visitors & admin analytics
+    await saveUserQuizResult({
+      userId: userId ? Number(userId) : null,
+      sessionId: sessionId || `quiz_${Date.now()}`,
+      personalitySlug: matchResult.personality.slug,
+      personalityName: matchResult.personality.name,
+      answers,
+      matchedProducts: matchResult.matches,
+      mlMetrics: matchResult.mlMetrics,
+    });
 
     return Response.json({
       success: true,

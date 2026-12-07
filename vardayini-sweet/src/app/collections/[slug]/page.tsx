@@ -147,13 +147,16 @@ export default async function CollectionCategoryPage({
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-6">
         {/* Subcategory Pills & Sort Bar */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#0b2f8a]/10">
-          {siblingCategories.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-2">
+        <div className="rounded-2xl bg-white/85 border border-[#0b2f8a]/10 p-4 shadow-xs space-y-3">
+          {siblingCategories.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-[#0b2f8a]/10">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1 shrink-0">
+                Filter:
+              </span>
               {groupKey && (
                 <Link
                   href={`/collections/${groupKey}`}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition border ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition border ${
                     !matchedCategory
                       ? "bg-[#071c54] text-[#dfb755] border-[#071c54]"
                       : "bg-white text-slate-700 border-slate-200 hover:border-[#071c54]"
@@ -168,7 +171,7 @@ export default async function CollectionCategoryPage({
                   <Link
                     key={cat.id}
                     href={`/collections/${cat.slug}`}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition border ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition border ${
                       isActive
                         ? "bg-[#071c54] text-[#dfb755] border-[#071c54]"
                         : "bg-white text-slate-700 border-slate-200 hover:border-[#071c54]"
@@ -179,37 +182,40 @@ export default async function CollectionCategoryPage({
                 );
               })}
             </div>
-          ) : (
-            <div className="text-xs font-semibold text-slate-600">
-              Showing {products.length} {products.length === 1 ? "product" : "products"} in{" "}
-              <span className="text-[#071c54] font-bold">{title}</span>
-            </div>
           )}
 
-          {/* Sort Pills */}
-          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">
-              Sort:
-            </span>
-            {SORT_OPTIONS.map((opt) => {
-              const isSelected = activeSort === opt.key;
-              const href = opt.key
-                ? `/collections/${encodeURIComponent(normalizedSlug)}?sort=${opt.key}`
-                : `/collections/${encodeURIComponent(normalizedSlug)}`;
-              return (
-                <Link
-                  key={opt.label}
-                  href={href}
-                  className={`px-3 py-1 rounded-xl text-xs font-semibold transition border ${
-                    isSelected
-                      ? "bg-[#dfb755] text-[#140638] border-[#dfb755] font-bold"
-                      : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
-                  }`}
-                >
-                  {opt.label}
-                </Link>
-              );
-            })}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-xs font-semibold text-slate-600">
+              Showing <span className="font-bold text-[#071c54]">{products.length}</span>{" "}
+              {products.length === 1 ? "product" : "products"} in{" "}
+              <span className="text-[#071c54] font-bold">{title}</span>
+            </div>
+
+            {/* Sort Pills */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">
+                Sort:
+              </span>
+              {SORT_OPTIONS.map((opt) => {
+                const isSelected = activeSort === opt.key;
+                const href = opt.key
+                  ? `/collections/${encodeURIComponent(normalizedSlug)}?sort=${opt.key}`
+                  : `/collections/${encodeURIComponent(normalizedSlug)}`;
+                return (
+                  <Link
+                    key={opt.label}
+                    href={href}
+                    className={`px-3 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition border ${
+                      isSelected
+                        ? "bg-[#dfb755] text-[#140638] border-[#dfb755] font-bold"
+                        : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                    }`}
+                  >
+                    {opt.label}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         </div>
 

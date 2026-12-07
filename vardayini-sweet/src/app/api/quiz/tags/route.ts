@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { autoTagCatalogProducts, ensureQuizDataSeeded } from "@/lib/taste-quiz";
+import { autoTagCatalogProducts, ensureQuizDataSeeded, getQuizMlStats } from "@/lib/taste-quiz";
 import { db } from "@/db";
 import { products, productQuizTags, categories } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
@@ -35,6 +35,7 @@ export async function GET() {
       .orderBy(products.id);
 
     const untaggedCount = allProducts.filter((p) => !p.tagId).length;
+    const mlStats = await getQuizMlStats();
 
     return Response.json({
       success: true,
@@ -44,6 +45,7 @@ export async function GET() {
         tagged: allProducts.length - untaggedCount,
         untagged: untaggedCount,
       },
+      mlStats,
     });
   } catch (err: any) {
     return Response.json({ error: err.message || "Failed to load product tags" }, { status: 500 });

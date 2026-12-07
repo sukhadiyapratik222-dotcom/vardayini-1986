@@ -2,7 +2,21 @@ import { NextResponse } from "next/server";
 import { eq, and, ne, or } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { db } from "@/db";
-import { addresses, cartItems, orders, returnRequests, users, wishlistItems } from "@/db/schema";
+import {
+  addresses,
+  cartItems,
+  customerNotificationReads,
+  orders,
+  payments,
+  quizLeads,
+  returnRequests,
+  reviews,
+  slogans,
+  userQuizResults,
+  users,
+  welcomeOfferLeads,
+  wishlistItems,
+} from "@/db/schema";
 import { clearAuthCookie, getAuthUser, setAuthCookie } from "@/lib/auth";
 import { sanitizeString } from "@/lib/security";
 import fs from "node:fs";
@@ -494,32 +508,53 @@ export async function DELETE(request: Request) {
     );
   }
 
-  // Execution: Purge active data and anonymize statutory tax records
+  // Execution: Purge all user data and de-identify statutory order/payment records
   try {
-    // 1. Delete saved addresses
+    // 1. Delete saved addresses, wishlist, cart, reviews, quiz data, and notification reads
     await db.delete(addresses).where(eq(addresses.userId, dbUser.id));
-
-    // 2. Delete wishlist items
     await db.delete(wishlistItems).where(eq(wishlistItems.userId, dbUser.id));
-
-    // 3. Delete cart items
     await db.delete(cartItems).where(eq(cartItems.userId, dbUser.id));
+    await db.delete(reviews).where(eq(reviews.userId, dbUser.id));
+    await db.delete(quizLeads).where(eq(quizLeads.userId, dbUser.id));
+    await db.delete(userQuizResults).where(eq(userQuizResults.userId, dbUser.id));
+    await db.delete(customerNotificationReads).where(eq(customerNotificationReads.userId, dbUser.id));
 
-    // 4. Anonymize past completed orders (statutory tax compliance under CGST / IT Act)
-    try {
-      const { getSqliteDb } = await import("@/db");
-      const sqlite = getSqliteDb();
-      sqlite
-        .prepare(
-          "UPDATE orders SET user_id = NULL, guest_name = 'Deleted Patron', guest_phone = NULL WHERE user_id = ?"
-        )
-        .run(dbUser.id);
-    } catch {}
+    if (dbUser.phone || dbUser.email) {
+      await db
+        .delete(welcomeOfferLeads)
+        .where(
+          dbUser.phone && dbUser.email
+            ? or(eq(welcomeOfferLeads.contact, dbUser.phone), eq(welcomeOfferLeads.contact, dbUser.email))
+            : dbUser.phone
+            ? eq(welcomeOfferLeads.contact, dbUser.phone)
+            : eq(welcomeOfferLeads.contact, dbUser.email)
+        );
+    }
 
-    // 5. Delete user record
+    // 2. Unlink user references from orders, payments, and slogans so user deletion never hits FK errors
+    await db
+      .update(orders)
+      .set({
+        userId: null,
+        guestName: "Deleted Patron",
+        guestPhone: null,
+      })
+      .where(eq(orders.userId, dbUser.id));
+
+    await db
+      .update(payments)
+      .set({ userId: null })
+      .where(eq(payments.userId, dbUser.id));
+
+    await db
+      .update(slogans)
+      .set({ createdBy: null })
+      .where(eq(slogans.createdBy, dbUser.id));
+
+    // 3. Delete user record
     await db.delete(users).where(eq(users.id, dbUser.id));
 
-    // 6. Delete from MongoDB Atlas if configured
+    // 4. Delete from MongoDB Atlas if configured
     try {
       const { getMongoDb } = await import("@/lib/mongodb");
       const mongo = await getMongoDb();
@@ -529,6 +564,7 @@ export async function DELETE(request: Request) {
         });
         await mongo.collection("addresses").deleteMany({ userId: dbUser.id });
         await mongo.collection("wishlist").deleteMany({ userId: dbUser.id });
+        await mongo.collection("cart").deleteMany({ userId: dbUser.id });
       }
     } catch {}
 

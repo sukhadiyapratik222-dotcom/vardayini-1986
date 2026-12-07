@@ -102,7 +102,7 @@ export const CITY_REGEX = /^[a-zA-Z\s'.-]{2,80}$/;
 
 /**
  * 6. PASSWORD_COMPLEXITY_REGEX:
- *    Requires 8 to 64 characters, at least 1 uppercase letter, 1 lowercase letter, 1 number,
- *    and 1 special symbol (@$!%*?&#^_-).
+ *    Requires 8 to 64 non-whitespace characters, at least 1 uppercase letter,
+ *    1 lowercase letter, 1 number, and 1 special character (e.g. @$!%*?&#^_-.).
  */
-export const PASSWORD_COMPLEXITY_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#^_\-])[A-Za-z\d@$!%*?&#^_\-]{8,64}$/;
+export const PASSWORD_COMPLEXITY_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,64}$/;

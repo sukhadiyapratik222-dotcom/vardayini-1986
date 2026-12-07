@@ -57,12 +57,23 @@ export interface QuizMatchedProduct {
   mithaiType: string;
 }
 
+export interface QuizMlMetrics {
+  modelAccuracy: number;
+  targetAccuracy: number;
+  iterationsUsed: number;
+  maxIterations: number;
+  converged: boolean;
+  historicalSignalsUsed: number;
+  strategy: string;
+}
+
 export interface QuizMatchResult {
   personality: QuizPersonalityItem;
   matches: QuizMatchedProduct[];
   totalMatchesCount: number;
   relaxedFilter: boolean;
   relaxedFilterReason?: string;
+  mlMetrics?: QuizMlMetrics;
   comboBundle: {
     title: string;
     description: string;

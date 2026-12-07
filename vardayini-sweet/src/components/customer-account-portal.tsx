@@ -357,6 +357,13 @@ export function CustomerAccountPortal({
       return;
     }
 
+    const approved = window.confirm(
+      "Final Confirmation: Permanently delete your profile and remove all your personal data from the database? This cannot be undone."
+    );
+    if (!approved) {
+      return;
+    }
+
     setDeleteLoading(true);
     try {
       const res = await fetch("/api/account/profile", {
