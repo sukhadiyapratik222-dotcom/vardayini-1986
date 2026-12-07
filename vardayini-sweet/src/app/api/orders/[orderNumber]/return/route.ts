@@ -10,7 +10,7 @@ import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
 
-const RETURN_WINDOW_HOURS = 24;
+const RETURN_WINDOW_HOURS = 1;
 const RETURN_WINDOW_MS = RETURN_WINDOW_HOURS * 60 * 60 * 1000;
 
 const ELIGIBLE_REASONS: Record<string, string> = {
@@ -74,8 +74,10 @@ export async function GET(
     : null;
 
   const timeSinceDelivery = deliveryTime ? Date.now() - deliveryTime : null;
-  const isWithin24Hours = timeSinceDelivery !== null && timeSinceDelivery <= RETURN_WINDOW_MS;
+  const isWithinReturnWindow = timeSinceDelivery !== null && timeSinceDelivery <= RETURN_WINDOW_MS;
   const hoursElapsed = timeSinceDelivery !== null ? Math.floor(timeSinceDelivery / (3600 * 1000)) : 0;
+  const minutesRemaining =
+    timeSinceDelivery !== null ? Math.max(0, Math.ceil((RETURN_WINDOW_MS - timeSinceDelivery) / (60 * 1000))) : 0;
   const hoursRemaining = timeSinceDelivery !== null ? Math.max(0, RETURN_WINDOW_HOURS - hoursElapsed) : 0;
 
   const hasActiveReturn = Boolean(
@@ -84,7 +86,7 @@ export async function GET(
     order.returnStatus !== "rejected"
   );
 
-  const isEligible = isDelivered && isWithin24Hours && !hasActiveReturn;
+  const isEligible = isDelivered && isWithinReturnWindow && !hasActiveReturn;
 
   // Retrieve existing return requests if any
   const existingRequests = await db
@@ -99,8 +101,10 @@ export async function GET(
     orderStatus: order.status,
     deliveredAt: order.deliveredAt,
     isDelivered,
-    isWithin24Hours,
+    isWithinReturnWindow,
+    isWithin24Hours: isWithinReturnWindow,
     hoursRemaining,
+    minutesRemaining,
     hoursElapsed,
     returnWindowHours: RETURN_WINDOW_HOURS,
     isEligible,
@@ -110,7 +114,7 @@ export async function GET(
     returnReason: order.returnReason || null,
     returnRequest: existingRequests[0] || null,
     eligibleReasons: Object.entries(ELIGIBLE_REASONS).map(([id, label]) => ({ id, label })),
-    policyNotice: "Sweets are perishable food items. Exchange/refund is accepted only for wrong items, damaged packaging, spoiled product, or missing items reported within 24 hours of delivery with photographic proof.",
+    policyNotice: "Sweets are perishable food items. Exchange/refund is accepted only for wrong items, damaged packaging, spoiled product, or missing items reported within 1 hour of delivery with photographic proof.",
   });
 }
 
@@ -148,17 +152,17 @@ export async function POST(
     );
   }
 
-  // 2. Strict 24-hour perishable sweets return window
+  // 2. Strict 1-hour perishable sweets return window
   const deliveryTime = order.deliveredAt
     ? new Date(order.deliveredAt).getTime()
     : new Date(order.createdAt).getTime();
   const timeSinceDelivery = Date.now() - deliveryTime;
 
   if (timeSinceDelivery > RETURN_WINDOW_MS) {
-    const hoursElapsed = Math.floor(timeSinceDelivery / (3600 * 1000));
+    const minutesElapsed = Math.floor(timeSinceDelivery / (60 * 1000));
     return Response.json(
       {
-        error: `Return window expired. Due to strict food safety guidelines, perishable sweets can only be claimed for exchange or refund within 24 hours of delivery (${hoursElapsed} hours elapsed).`,
+        error: `Return window expired. Due to strict food safety guidelines, perishable sweets can only be claimed for exchange or refund within 1 hour of delivery (${minutesElapsed} minute(s) elapsed).`,
       },
       { status: 400 }
     );

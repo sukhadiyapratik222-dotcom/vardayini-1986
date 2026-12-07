@@ -143,7 +143,9 @@
       16
     ],
     "linkText": "See all items →",
-    "linkUrl": "/shop"
+    "linkUrl": "/shop",
+    "autoScroll": true,
+    "autoScrollIntervalMs": 3500
   },
   "festivalPage": {
     "hero": {
@@ -1332,10 +1334,10 @@
     ]
   },
   "returnPolicy": {
-    "title": "24-Hour Perishable Sweets Exchange & Return Policy",
+    "title": "1-Hour Perishable Sweets Exchange & Return Policy",
     "badge": "Perishable Food Policy",
-    "windowHours": 24,
-    "overview": "Sweets and farsan are perishable food items prepared fresh daily with 100% pure desi cow ghee. Under FSSAI guidelines, exchanges or refunds are accepted exclusively for wrong items, damaged packaging, spoiled product, or missing items reported within 24 hours of delivery with photographic proof.",
+    "windowHours": 1,
+    "overview": "Sweets and farsan are perishable food items prepared fresh daily with 100% pure desi cow ghee. Under FSSAI guidelines, exchanges or refunds are accepted exclusively for wrong items, damaged packaging, spoiled product, or missing items reported within 1 hour of delivery with photographic proof. After 1 hour, products cannot be returned or exchanged.",
     "eligibleReasons": [
       {
         "id": "wrong_item",
@@ -1362,10 +1364,10 @@
       "Change of mind or preference after receiving fresh sweets",
       "Opened, tasted, or eaten items beyond reasonable initial inspection",
       "Delivery delay or failed attempt due to incorrect or unreachable address provided by customer",
-      "Claims reported after 24 hours of delivery timestamp"
+      "Claims reported after 1 hour of delivery timestamp"
     ],
     "refundTurnaround": "5-7 working days after approval",
-    "noticeNote": "All claims require order number and photo proof within 24 hours of delivery. Refunds are processed in 5-7 working days upon approval.",
+    "noticeNote": "All claims require order number and photo proof within 1 hour of delivery. After 1 hour, returns and exchanges are closed. Refunds are processed in 5-7 working days upon approval.",
     "supportPhone": "+91 63521 19329",
     "supportEmail": "support@vardayinisweets.com"
   },
@@ -1503,7 +1505,7 @@
               "id": "special_items",
               "label": "Our Special Items",
               "enabled": true,
-              "layoutVariant": "carousel",
+              "layoutVariant": "split",
               "spacing": "normal"
             },
             {
@@ -1538,7 +1540,7 @@
             {
               "id": "custom_1796465853782",
               "label": "New Custom Section",
-              "enabled": true,
+              "enabled": false,
               "layoutVariant": "cards",
               "spacing": "normal",
               "isCustom": true,
@@ -1713,7 +1715,7 @@
           }
         }
       },
-      "publishedAt": "2026-12-05T12:18:34.810Z",
+      "publishedAt": "2026-12-07T09:52:23.804Z",
       "publishedBy": "admin@vardayini.com",
       "updatedAt": "2026-12-05T11:16:29.521Z"
     },
@@ -1747,7 +1749,7 @@
               "id": "special_items",
               "label": "Our Special Items",
               "enabled": true,
-              "layoutVariant": "carousel",
+              "layoutVariant": "split",
               "spacing": "normal"
             },
             {
@@ -1782,7 +1784,7 @@
             {
               "id": "custom_1796465853782",
               "label": "New Custom Section",
-              "enabled": true,
+              "enabled": false,
               "layoutVariant": "cards",
               "spacing": "normal",
               "isCustom": true,
@@ -1957,7 +1959,7 @@
           }
         }
       },
-      "publishedAt": "2026-12-05T12:18:34.810Z",
+      "publishedAt": "2026-12-07T09:52:23.804Z",
       "publishedBy": "admin@vardayini.com",
       "updatedAt": "2026-12-05T11:16:29.521Z"
     },
@@ -1991,7 +1993,7 @@
               "id": "special_items",
               "label": "Our Special Items",
               "enabled": true,
-              "layoutVariant": "carousel",
+              "layoutVariant": "split",
               "spacing": "normal"
             },
             {
@@ -2004,7 +2006,7 @@
             {
               "id": "weekly_slogans",
               "label": "Weekly Slogans",
-              "enabled": false,
+              "enabled": true,
               "layoutVariant": "default",
               "spacing": "normal"
             },
@@ -2201,7 +2203,7 @@
           }
         }
       },
-      "publishedAt": "2026-12-05T12:12:08.894Z",
+      "publishedAt": "2026-12-07T09:49:29.491Z",
       "publishedBy": "admin@vardayini.com",
       "updatedAt": "2026-12-05T11:16:29.521Z"
     }

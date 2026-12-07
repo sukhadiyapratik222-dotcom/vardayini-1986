@@ -16,27 +16,35 @@ export async function GET() {
     await db.execute(sql`ALTER TABLE "stores" ADD COLUMN IF NOT EXISTS "image_url" text;`);
   } catch {}
 
-  // Auto-populate exact coordinates for Kalol and Rupal stores if empty, 0, or missing
+  // Auto-populate default coordinates for Kalol and Rupal stores ONLY when missing/empty
   try {
     // 1. Kalol Flagship (6A, Navjivan Shopping Center, Kalol 382721)
     await db.execute(sql`
       UPDATE stores
       SET lat = '23.246300', lng = '72.508600',
-          map_url = 'https://maps.google.com/maps?q=23.2463,72.5086',
+          map_url = COALESCE(NULLIF(map_url, ''), 'https://maps.google.com/maps?q=23.2463,72.5086'),
           image_url = COALESCE(image_url, '/images/shop.jpg'),
           pincode = CASE WHEN pincode IS NULL OR pincode = '' THEN '382721' ELSE pincode END
-      WHERE (LOWER(name) LIKE '%kalol%' OR LOWER(address) LIKE '%kalol%' OR LOWER(address) LIKE '%navjivan%' OR pincode = '382721')
-        OR (LOWER(name) LIKE '%vardayini sweet%' AND (lat IS NULL OR lat = '0' OR lat = '0.000000' OR lat = ''));
+      WHERE (
+          LOWER(name) LIKE '%kalol%'
+          OR LOWER(address) LIKE '%kalol%'
+          OR LOWER(address) LIKE '%navjivan%'
+          OR pincode = '382721'
+          OR LOWER(name) LIKE '%vardayini sweet%'
+        )
+        AND (lat IS NULL OR lat = '0' OR lat = '0.000000' OR lat = '' OR lng IS NULL OR lng = '0' OR lng = '0.000000' OR lng = '')
+        AND (map_url IS NULL OR map_url = '');
     `);
 
     // 2. Rupal Heritage Counter (Vardayini Mata Mandir, Rupal 382630)
     await db.execute(sql`
       UPDATE stores
       SET lat = '23.310000', lng = '72.596900',
-          map_url = 'https://maps.google.com/maps?q=23.3100,72.5969',
+          map_url = COALESCE(NULLIF(map_url, ''), 'https://maps.google.com/maps?q=23.3100,72.5969'),
           image_url = COALESCE(image_url, '/images/shop.jpg')
       WHERE (LOWER(name) LIKE '%rupal%' OR LOWER(address) LIKE '%rupal%' OR pincode = '382630')
-        AND (lat IS NULL OR lat = '0' OR lat = '0.000000' OR lat = '' OR lng IS NULL OR lng = '0' OR lng = '0.000000' OR lng = '');
+        AND (lat IS NULL OR lat = '0' OR lat = '0.000000' OR lat = '' OR lng IS NULL OR lng = '0' OR lng = '0.000000' OR lng = '')
+        AND (map_url IS NULL OR map_url = '');
     `);
   } catch {}
 

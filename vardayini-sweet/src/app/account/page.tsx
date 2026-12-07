@@ -12,7 +12,7 @@ import path from "node:path";
 
 export const dynamic = "force-dynamic";
 
-const RETURN_WINDOW_MS = 24 * 60 * 60 * 1000;
+const RETURN_WINDOW_MS = 1 * 60 * 60 * 1000;
 
 function getLoyaltyConfig() {
   try {
@@ -182,11 +182,11 @@ export default async function AccountPage(props: {
     const items = itemsByOrder.get(ord.id) || [];
     const returnReq = returnsByOrder.get(ord.id) || null;
 
-    // Determine 24h return window
+    // Determine 1h return window
     const deliveryTime = ord.deliveredAt ? new Date(ord.deliveredAt).getTime() : 0;
     const isDelivered = (ord.status || "").toLowerCase() === "delivered";
-    const within24h = isDelivered && deliveryTime > 0 && now - deliveryTime <= RETURN_WINDOW_MS;
-    const canReturn = within24h && !returnReq;
+    const withinReturnWindow = isDelivered && deliveryTime > 0 && now - deliveryTime <= RETURN_WINDOW_MS;
+    const canReturn = withinReturnWindow && !returnReq;
 
     // Timeline calculation
     const isCancelled = ["cancelled", "canceled"].includes((ord.status || "").toLowerCase());

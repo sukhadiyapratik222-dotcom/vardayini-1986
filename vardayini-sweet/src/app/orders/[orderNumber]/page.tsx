@@ -894,7 +894,7 @@ export default async function OrderPage({
         </article>
       </div>
 
-      {/* 24-Hour Perishable Sweets Exchange & Return Policy Card */}
+      {/* 1-Hour Perishable Sweets Exchange & Return Policy Card */}
       <section className="mt-6 rounded-3xl border border-[#dfb755]/40 bg-gradient-to-r from-amber-50 via-white to-amber-50/50 p-5 sm:p-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
@@ -904,14 +904,14 @@ export default async function OrderPage({
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-sm sm:text-base text-[#071c54]">
-                  24-Hour Perishable Sweets Exchange &amp; Return Policy
+                  1-Hour Perishable Sweets Exchange &amp; Return Policy
                 </h3>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100/90 border border-amber-300 px-2 py-0.5 rounded-full">
                   Freshness Guarantee
                 </span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed max-w-2xl">
-                Sweets and savouries are perishable food items made fresh daily. Exchanges or refunds are accepted only for <strong>wrong items, damaged packaging, spoiled product, or missing items</strong> reported within <strong>24 hours of delivery</strong> with photographic proof. Changes of mind or opened items are not eligible.
+                Sweets and savouries are perishable food items made fresh daily. Exchanges or refunds are accepted only for <strong>wrong items, damaged packaging, spoiled product, or missing items</strong> reported within <strong>1 hour of delivery</strong> with photographic proof. After 1 hour of delivery, products cannot be returned or exchanged.
               </p>
             </div>
           </div>

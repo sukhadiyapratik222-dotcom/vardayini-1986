@@ -1316,44 +1316,89 @@ async function seedInternal() {
         }
       }
 
-      // 4. Default CMS pages
-      const existingPages = await db.select({ id: cmsPages.id }).from(cmsPages).limit(1);
-      if (existingPages.length === 0) {
-        await db.insert(cmsPages).values([
-          {
-            title: "About Vardayini Sweet Mart",
-            slug: "about-us",
-            content: "Founded in 1986 in Kalol, Gujarat, Vardayini Sweet Mart has been handcrafting traditional mithai, crunchy Gujarati farsan, and festival celebration hampers with 100% Shuddh Desi Ghee for three generations.",
-            metaTitle: "About Us | Vardayini Sweet Mart Kalol",
-            metaDescription: "Learn about Vardayini Sweet Mart's legacy of royal sweets and farsan since 1976.",
-            isPublished: true,
-          },
-          {
-            title: "Quality & Purity Assurance",
-            slug: "quality-assurance",
-            content: "Every batch of Kaju Katli, Mathura Penda, and Ghee Mohanthal is crafted using certified Gir cow milk ghee, premium organic dry fruits, and zero artificial preservatives.",
-            metaTitle: "Quality & Purity Assurance | Vardayini Sweets",
-            metaDescription: "100% Shuddh Desi Ghee, zero adulteration, master karigar craftsmanship.",
-            isPublished: true,
-          },
-          {
-            title: "Terms & Conditions",
-            slug: "terms",
-            content: "All orders placed through Vardayini Sweet Mart online are processed for same-day delivery in Kalol and express courier across Gujarat. Sweets and perishable farsan are prepared fresh on order date.",
-            metaTitle: "Terms & Conditions | Vardayini Sweet Mart",
-            metaDescription: "Standard ordering terms and conditions.",
-            isPublished: true,
-          },
-          {
-            title: "Privacy Policy",
-            slug: "privacy-policy",
-            content: "We respect your privacy. Customer contact details, delivery addresses, and payment information are strictly encrypted and never shared with third parties.",
-            metaTitle: "Privacy Policy | Vardayini Sweet Mart",
-            metaDescription: "Privacy and data protection policy.",
-            isPublished: true,
-          },
-        ]);
-      } else {
+      // 4. Default CMS pages & store policies (insert only missing slugs; never overwrite admin edits)
+      const DEFAULT_CMS_PAGES = [
+        {
+          title: "About Vardayini Sweet Mart",
+          slug: "about-us",
+          content:
+            "Founded in 1976 in Kalol, Gujarat, Vardayini Sweet Mart has been handcrafting traditional mithai, crunchy Gujarati farsan, and festival celebration hampers with 100% Shuddh Desi Ghee for three generations.",
+          metaTitle: "About Us | Vardayini Sweet Mart Kalol",
+          metaDescription: "Learn about Vardayini Sweet Mart's legacy of royal sweets and farsan since 1976.",
+          isPublished: true,
+        },
+        {
+          title: "Quality & Purity Assurance",
+          slug: "quality-assurance",
+          content:
+            "Every batch of Kaju Katli, Mathura Penda, and Ghee Mohanthal is crafted using certified Gir cow milk ghee, premium organic dry fruits, and zero artificial preservatives.",
+          metaTitle: "Quality & Purity Assurance | Vardayini Sweets",
+          metaDescription: "100% Shuddh Desi Ghee, zero adulteration, master karigar craftsmanship.",
+          isPublished: true,
+        },
+        {
+          title: "Terms & Conditions",
+          slug: "terms",
+          content:
+            "<p>All orders placed through Vardayini Sweet Mart online are processed for same-day delivery in Kalol and express courier across Gujarat. Sweets and perishable farsan are prepared fresh on the order date using 100% Shuddh Desi Ghee.</p><p>All prices are quoted in INR inclusive of applicable GST. Free delivery applies on orders above ₹799.</p>",
+          metaTitle: "Terms & Conditions | Vardayini Sweet Mart",
+          metaDescription: "Standard ordering terms and conditions.",
+          isPublished: true,
+        },
+        {
+          title: "Privacy Policy",
+          slug: "privacy-policy",
+          content:
+            "<p>We respect your privacy. Customer contact details, delivery addresses, and payment information are strictly encrypted and never sold, leased, or shared with third parties.</p><p>Information collected is used solely for order fulfillment, dispatch updates, and customer support.</p>",
+          metaTitle: "Privacy Policy | Vardayini Sweet Mart",
+          metaDescription: "Privacy and data protection policy.",
+          isPublished: true,
+        },
+        {
+          title: "Shipping & Delivery Policy",
+          slug: "shipping-policy",
+          content:
+            "<p>We offer Free Delivery across Gujarat on all orders above ₹799 (orders below ₹799 incur a ₹49 standard delivery fee). Orders placed before 1:00 PM are dispatched the same morning directly from our Kalol counter.</p><p>All mithai and farsan are packed in food-grade, tamper-evident boxes to preserve freshness and crisp texture.</p>",
+          metaTitle: "Shipping & Delivery Policy | Vardayini Sweet Mart",
+          metaDescription: "Same-day dispatch, free delivery threshold, and fresh packaging policy.",
+          isPublished: true,
+        },
+        {
+          title: "Cancellation Policy",
+          slug: "cancellation-policy",
+          content:
+            "<p>Orders can be cancelled from your Order Tracking page or by contacting WhatsApp support (+91 88661 69447) while in Confirmed or Preparing status before the box is sealed and dispatched.</p><p>Because sweets and farsan are freshly prepared perishable food items, cancellations cannot be accepted once the parcel has been dispatched or picked up.</p>",
+          metaTitle: "Cancellation Policy | Vardayini Sweet Mart",
+          metaDescription: "Order cancellation rules for freshly prepared sweets and pickup orders.",
+          isPublished: true,
+        },
+        {
+          title: "1-Hour Returns & Exchange Policy",
+          slug: "returns-policy",
+          content:
+            "<p>Perishable sweets and savouries are eligible for exchange or refund only for wrong items, damaged packaging/broken tamper seal, spoiled product, or missing items reported within <strong>1 hour of delivery</strong> with order number and clear photo proof.</p><p>After 1 hour of delivery, products cannot be returned or exchanged.</p>",
+          metaTitle: "1-Hour Returns & Exchange Policy | Vardayini Sweet Mart",
+          metaDescription: "1-hour perishable sweets return and exchange guidelines.",
+          isPublished: true,
+        },
+        {
+          title: "Refund Policy",
+          slug: "refund-policy",
+          content:
+            "<p>Prepaid orders cancelled before dispatch or approved return claims receive a 100% refund back to the original UPI, card, or bank account within 2–7 business days. Cash on Delivery orders cancelled before dispatch incur zero penalty.</p>",
+          metaTitle: "Refund Policy | Vardayini Sweet Mart",
+          metaDescription: "Refund eligibility and processing timelines.",
+          isPublished: true,
+        },
+      ];
+
+      const existingPages = await db.select({ slug: cmsPages.slug }).from(cmsPages);
+      const existingSlugs = new Set(existingPages.map((p) => p.slug.toLowerCase()));
+      const missingPages = DEFAULT_CMS_PAGES.filter((p) => !existingSlugs.has(p.slug));
+      if (missingPages.length > 0) {
+        await db.insert(cmsPages).values(missingPages);
+      }
+      if (existingPages.length > 0) {
         // Ensure any legacy references to Vadodara in CMS pages are updated to Kalol
         try {
           await db
@@ -1630,72 +1675,18 @@ async function seedInternal() {
   }
 
   try {
-    await db
-      .update(stores)
-      .set({
-        openingTime: "08:00",
-        closingTime: "20:30",
-        slotIntervalMinutes: 60,
-        slotCapacity: 15,
-        prepTimeMinutes: 30,
-        isActive: true,
-        pickupEnabled: true,
-        mapUrl: "https://maps.google.com/maps?q=23.2463,72.5086",
-      })
-      .where(like(stores.name, "%Kalol%"));
-    await db
-      .update(stores)
-      .set({
-        openingTime: "07:30",
-        closingTime: "22:00",
-        slotIntervalMinutes: 60,
-        slotCapacity: 12,
-        prepTimeMinutes: 30,
-        isActive: true,
-        pickupEnabled: true,
-        mapUrl: "https://maps.google.com/maps?q=23.3100,72.5969",
-      })
-      .where(like(stores.name, "%Rupal%"));
-    await db
-      .update(stores)
-      .set({
-        openingTime: "08:00",
-        closingTime: "21:30",
-        slotIntervalMinutes: 60,
-        slotCapacity: 10,
-        prepTimeMinutes: 30,
-        isActive: true,
-        pickupEnabled: true,
-        mapUrl: "https://maps.google.com/maps?q=23.2435,72.5012",
-      })
-      .where(like(stores.name, "%Station%"));
-    await db
-      .update(stores)
-      .set({
-        isActive: false,
-        pickupEnabled: false,
-        mapUrl: "https://maps.app.goo.gl/WwNxd8ZtkzKtKFqr5",
-      })
-      .where(like(stores.name, "%London%"));
-
-    // Ensure Kalol Flagship (6A, Navjivan Shopping Center, Kalol) has exact coordinates
+    // Only backfill missing coordinates/mapUrl; never overwrite admin-customized store details
     const [kalolStore] = await db.select().from(stores).where(or(like(stores.address, "%navjivan%"), like(stores.name, "%kalol%"))).limit(1);
     if (kalolStore) {
-      await db.update(stores).set({
-        name: "Vardayini Sweet Mart",
-        address: "6A, Navjivan Shopping Center, Kalol",
-        city: "Kalol, Gujarat",
-        pincode: "382721",
-        phone: "+91 63521 19329",
-        hours: "8:00 AM – 8:30 PM (All 7 Days)",
-        openingTime: "08:00",
-        closingTime: "20:30",
-        isActive: true,
-        pickupEnabled: true,
-        lat: "23.246300",
-        lng: "72.508600",
-        mapUrl: "https://maps.google.com/maps?q=23.2463,72.5086",
-      }).where(eq(stores.id, kalolStore.id));
+      const missingCoords = !kalolStore.lat || Number(kalolStore.lat) === 0 || !kalolStore.lng || Number(kalolStore.lng) === 0;
+      const missingMap = !kalolStore.mapUrl || kalolStore.mapUrl.trim() === "";
+      if (missingCoords && missingMap) {
+        await db.update(stores).set({
+          lat: "23.246300",
+          lng: "72.508600",
+          mapUrl: "https://maps.google.com/maps?q=23.2463,72.5086",
+        }).where(eq(stores.id, kalolStore.id));
+      }
     } else {
       await db.insert(stores).values({
         name: "Vardayini Sweet Mart (Kalol Flagship)",
@@ -1718,14 +1709,18 @@ async function seedInternal() {
       });
     }
 
-    // Ensure Rupal counter has exact coordinates
+    // Backfill Rupal coordinates only if missing
     const [rupalStore] = await db.select().from(stores).where(like(stores.name, "%rupal%")).limit(1);
     if (rupalStore) {
-      await db.update(stores).set({
-        lat: "23.310000",
-        lng: "72.596900",
-        mapUrl: "https://maps.google.com/maps?q=23.3100,72.5969",
-      }).where(eq(stores.id, rupalStore.id));
+      const missingCoords = !rupalStore.lat || Number(rupalStore.lat) === 0 || !rupalStore.lng || Number(rupalStore.lng) === 0;
+      const missingMap = !rupalStore.mapUrl || rupalStore.mapUrl.trim() === "";
+      if (missingCoords && missingMap) {
+        await db.update(stores).set({
+          lat: "23.310000",
+          lng: "72.596900",
+          mapUrl: "https://maps.google.com/maps?q=23.3100,72.5969",
+        }).where(eq(stores.id, rupalStore.id));
+      }
     }
   } catch { }
 

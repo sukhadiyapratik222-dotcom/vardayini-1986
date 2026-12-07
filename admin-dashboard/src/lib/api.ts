@@ -87,6 +87,8 @@ export interface UiConfig {
     productIds: number[];
     linkText: string;
     linkUrl: string;
+    autoScroll?: boolean;
+    autoScrollIntervalMs?: number;
   };
   festivalPage?: FestivalPageConfig;
   browseByCategory?: BrowseByCategoryConfig;
@@ -2109,7 +2111,7 @@ export const api = {
     return `${PROXY_BASE}/api/admin/slogans/analytics/export`;
   },
 
-  // Perishable Sweets Returns & Exchanges (24-Hour SLA)
+  // Perishable Sweets Returns & Exchanges (1-Hour SLA)
   async getReturns(params?: { status?: string; search?: string }): Promise<{
     items: ReturnRequestItem[];
     total: number;

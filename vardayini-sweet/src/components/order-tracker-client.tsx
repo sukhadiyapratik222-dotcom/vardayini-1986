@@ -156,7 +156,7 @@ export function OrderTrackerClient() {
   const [locatingUserRoute, setLocatingUserRoute] = useState(false);
   const [routeMsg, setRouteMsg] = useState("");
 
-  // 24-Hour Perishable Return & Exchange Claim State
+  // 1-Hour Perishable Return & Exchange Claim State
   const [showReturnModal, setShowReturnModal] = useState(false);
   const [returnType, setReturnType] = useState<"return" | "exchange">("exchange");
   const [returnReason, setReturnReason] = useState("wrong_item");
@@ -1096,7 +1096,7 @@ export function OrderTrackerClient() {
           </div>
 
           {/* ─────────────────────────────────────────────────────────────
-              PERISHABLE SWEETS EXCHANGE & RETURN SECTION (24-HOUR SLA)
+              PERISHABLE SWEETS EXCHANGE & RETURN SECTION (1-HOUR SLA)
              ───────────────────────────────────────────────────────────── */}
           {(() => {
             const isDelivered = orderData.status === "delivered";
@@ -1106,9 +1106,11 @@ export function OrderTrackerClient() {
               ? new Date(orderData.createdAt).getTime()
               : null;
             const timeSinceDelivery = deliveryTime ? Date.now() - deliveryTime : null;
-            const isWithin24Hours = timeSinceDelivery !== null && timeSinceDelivery <= 24 * 60 * 60 * 1000;
+            const returnWindowMs = 1 * 60 * 60 * 1000;
+            const isWithinReturnWindow = timeSinceDelivery !== null && timeSinceDelivery <= returnWindowMs;
             const hoursSinceDelivery = timeSinceDelivery !== null ? Math.floor(timeSinceDelivery / (3600 * 1000)) : 0;
-            const hoursRemaining = Math.max(0, 24 - hoursSinceDelivery);
+            const minutesRemaining =
+              timeSinceDelivery !== null ? Math.max(0, Math.ceil((returnWindowMs - timeSinceDelivery) / (60 * 1000))) : 0;
             const hasActiveReturn = Boolean(orderData.returnStatus && orderData.returnStatus !== "none");
 
             return (
@@ -1193,8 +1195,8 @@ export function OrderTrackerClient() {
                   </div>
                 )}
 
-                {/* Case 2: Delivered and Within 24-Hour Window */}
-                {isDelivered && isWithin24Hours && !hasActiveReturn && (
+                {/* Case 2: Delivered and Within 1-Hour Window */}
+                {isDelivered && isWithinReturnWindow && !hasActiveReturn && (
                   <div className="rounded-3xl border border-amber-300 bg-gradient-to-r from-amber-50/90 via-white to-amber-50/50 p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="flex items-start gap-3.5">
                       <div className="h-11 w-11 rounded-2xl bg-[#071c54] text-[#dfb755] flex items-center justify-center font-bold text-xl shrink-0 shadow-xs">
@@ -1203,14 +1205,14 @@ export function OrderTrackerClient() {
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h4 className="font-bold text-sm sm:text-base text-[#071c54]">
-                            24-Hour Freshness Guarantee &amp; Return Window
+                            1-Hour Freshness Guarantee &amp; Return Window
                           </h4>
                           <span className="text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-full">
-                            ⏱️ {hoursRemaining}h remaining to claim
+                            ⏱️ {minutesRemaining}m remaining to claim
                           </span>
                         </div>
                         <p className="text-xs text-slate-600 max-w-xl leading-relaxed">
-                          Sweets are perishable items. If you received the wrong item, damaged box, spoiled sweet, or missing items, submit a claim within 24 hours of delivery with photo proof.
+                          Sweets are perishable items. If you received the wrong item, damaged box, spoiled sweet, or missing items, submit a claim within 1 hour of delivery with photo proof.
                         </p>
                       </div>
                     </div>
@@ -1236,8 +1238,8 @@ export function OrderTrackerClient() {
                   </div>
                 )}
 
-                {/* Case 3: Delivered but > 24 Hours Ago */}
-                {isDelivered && !isWithin24Hours && !hasActiveReturn && (
+                {/* Case 3: Delivered but > 1 Hour Ago */}
+                {isDelivered && !isWithinReturnWindow && !hasActiveReturn && (
                   <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5 text-xs text-slate-600 flex items-start gap-3">
                     <span className="text-base shrink-0">ℹ️</span>
                     <div className="space-y-0.5">
@@ -1245,7 +1247,7 @@ export function OrderTrackerClient() {
                         Exchange &amp; Return Window Closed
                       </p>
                       <p className="leading-relaxed">
-                        Under our perishable food policy, claims must be filed within 24 hours of delivery. This order was delivered over {Math.floor(hoursSinceDelivery / 24)} day(s) ago. For special quality inquiries, please contact our counter support desk below.
+                        Under our perishable food policy, claims must be filed within 1 hour of delivery. After 1 hour, orders are not eligible for return or exchange ({hoursSinceDelivery >= 24 ? `delivered over ${Math.floor(hoursSinceDelivery / 24)} day(s) ago` : hoursSinceDelivery >= 1 ? `delivered ${hoursSinceDelivery} hour(s) ago` : "delivered over 1 hour ago"}). For special quality inquiries, please contact our counter support desk below.
                       </p>
                     </div>
                   </div>
@@ -1256,10 +1258,10 @@ export function OrderTrackerClient() {
                   <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 text-[11px] text-slate-500 flex items-center justify-between flex-wrap gap-2">
                     <span className="flex items-center gap-1.5">
                       <span>🛡️</span>
-                      <span><strong>Perishable Quality Guarantee:</strong> Exchange/refund requests open upon delivery for 24 hours.</span>
+                      <span><strong>Perishable Quality Guarantee:</strong> Exchange/refund requests open upon delivery for 1 hour.</span>
                     </span>
                     <Link href="/return-policy" className="text-[#071c54] font-semibold underline hover:text-[#c45c26]">
-                      Review 24-Hour Policy →
+                      Review 1-Hour Policy →
                     </Link>
                   </div>
                 )}
@@ -1282,7 +1284,7 @@ export function OrderTrackerClient() {
                         Request Exchange or Return
                       </h3>
                       <p className="text-[11px] text-slate-500">
-                        Order #{orderData.orderNumber} · 24-Hour Perishable SLA
+                        Order #{orderData.orderNumber} · 1-Hour Perishable SLA
                       </p>
                     </div>
                   </div>

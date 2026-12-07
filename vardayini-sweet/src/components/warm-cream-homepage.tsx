@@ -20,6 +20,13 @@ import { TestimonialsSection } from "@/components/testimonials-section";
 import { KitchenCamHomepageSection } from "@/components/kitchen-cam-homepage-section";
 import { TasteQuizCta } from "@/components/taste-quiz-cta";
 import { CustomHomepageSection } from "@/components/custom-homepage-section";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselNavigation,
+  CarouselIndicator,
+  CarouselItem,
+} from "@/components/core/carousel";
 import type { HomepageSectionConfig } from "@/lib/homepage-studio";
 import type { SpecialItemsConfig } from "@/components/home-page-client";
 
@@ -94,6 +101,13 @@ export function WarmCreamHomepage({
   const isSecNavy = (id: string) =>
     uiConfig?.themePreset === "classic_royal_navy" ||
     (uiConfig?.themePreset !== "warm_cream_2026" && getSec(id)?.variant === "royal_navy");
+  const isSpecialNavy = isSecNavy("specialItems");
+  const specialsList = specialProducts.length > 0 ? specialProducts : featuredProducts;
+  const specialAutoScroll = specialItemsConfig?.autoScroll !== false && specialsList.length > 1;
+  const specialAutoScrollIntervalMs = Math.max(
+    1500,
+    Number(specialItemsConfig?.autoScrollIntervalMs) || 3500
+  );
 
   function handleOpenModal(product: HomepageProductData) {
     setSelectedProductForModal({
@@ -210,142 +224,152 @@ export function WarmCreamHomepage({
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          6. FRESH DAILY SPECIALS: Pack Size Variety Grid
+          6. FRESH DAILY SPECIALS: Admin-Managed Single-Line Auto-Scrolling Carousel
          ───────────────────────────────────────────────────────────── */}
-      {isSecEnabled("specialItems") && (
-        <section className={`py-12 sm:py-20 border-y select-none ${isSecNavy("specialItems") ? "bg-[#071c54] text-white border-[#dfb755]/20" : "bg-white border-[#3b1e54]/10"}`}>
+      {isSecEnabled("specialItems") && specialItemsConfig?.enabled !== false && specialsList.length > 0 && (
+        <section className={`py-12 sm:py-20 border-y select-none ${isSpecialNavy ? "bg-[#071c54] text-white border-[#dfb755]/20" : "bg-white border-[#3b1e54]/10"}`}>
           <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-6 sm:mb-10">
               <div>
-                <span className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#b45309]">
-                  Fresh Dawn Batches
+                <span className={`text-[11px] sm:text-xs font-bold uppercase tracking-widest ${isSpecialNavy ? "text-[#dfb755]" : "text-[#b45309]"}`}>
+                  {specialItemsConfig?.badge || "Fresh Dawn Batches"}
                 </span>
-                <h2 className="mt-1 font-[family-name:var(--font-display)] text-xl sm:text-3xl lg:text-4xl font-bold text-[#24142e]">
-                  Fresh Daily Specials
+                <h2 className={`mt-1 font-[family-name:var(--font-display)] text-xl sm:text-3xl lg:text-4xl font-bold ${isSpecialNavy ? "text-white" : "text-[#24142e]"}`}>
+                  {specialItemsConfig?.title || "Fresh Daily Specials"}
                 </h2>
-                <p className="mt-1 text-xs sm:text-sm text-slate-600">
-                  Prepared every morning with 100% Shuddh Desi Ghee. Select your preferred pack size below.
+                <p className={`mt-1 text-xs sm:text-sm ${isSpecialNavy ? "text-slate-200" : "text-slate-600"}`}>
+                  {specialItemsConfig?.subtitle || "Prepared every morning with 100% Shuddh Desi Ghee. Select your preferred pack size below."}
                 </p>
               </div>
               <Link
-                href="/shop"
-                className="text-xs sm:text-sm font-bold text-[#3b1e54] hover:text-[#b45309] transition"
+                href={specialItemsConfig?.linkUrl || "/shop"}
+                className={`text-xs sm:text-sm font-bold transition shrink-0 ${isSpecialNavy ? "text-[#dfb755] hover:text-white" : "text-[#3b1e54] hover:text-[#b45309]"}`}
               >
-                Browse Complete Menu →
+                {specialItemsConfig?.linkText || "Browse Complete Menu →"}
               </Link>
             </div>
 
-            {/* Responsive Product Grid */}
-            <div className="grid grid-cols-1 min-[380px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
-              {featuredProducts.slice(0, 8).map((product) => {
-                const hasMultipleVariants = product.variants && product.variants.length > 1;
-                const primaryVariant = product.variants[0];
-                const displayPrice = primaryVariant
-                  ? unitPrice(primaryVariant.price, primaryVariant.discountedPrice)
-                  : product.fromPrice;
+            {/* Single-Line Auto-Scrolling Carousel */}
+            <div className="relative pb-10 px-2 sm:px-5 md:px-6">
+              <Carousel
+                autoplay={specialAutoScroll}
+                autoplayInterval={specialAutoScrollIntervalMs}
+                pauseOnHover={true}
+                loop={true}
+                className="w-full"
+              >
+                <CarouselContent className="-ml-3.5 sm:-ml-5 py-2">
+                  {specialsList.map((product) => {
+                    const hasMultipleVariants = product.variants && product.variants.length > 1;
+                    const primaryVariant = product.variants[0];
+                    const displayPrice = primaryVariant
+                      ? unitPrice(primaryVariant.price, primaryVariant.discountedPrice)
+                      : product.fromPrice;
 
-                return (
-                  <article
-                    key={product.id}
-                    className="cream-card group flex flex-col justify-between overflow-hidden p-3.5"
-                  >
-                    {/* Large Product Food Photography */}
-                    <div>
-                      <Link
-                        href={`/shop/${product.slug}`}
-                        className="relative block aspect-square w-full overflow-hidden rounded-2xl bg-[#faf6ee]"
+                    return (
+                      <CarouselItem
+                        key={product.id}
+                        className="pl-3.5 sm:pl-5 basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4"
                       >
-                        {product.imageUrl ? (
-                          <Image
-                            src={product.imageUrl}
-                            alt={product.name}
-                            fill
-                            className="object-cover transition duration-500 group-hover:scale-105"
-                            sizes="(min-width: 1024px) 25vw, 50vw"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center text-3xl">
-                            🍬
+                        <article className="cream-card group flex h-full flex-col justify-between overflow-hidden p-3.5">
+                          {/* Large Product Food Photography */}
+                          <div>
+                            <Link
+                              href={`/shop/${product.slug}`}
+                              className="relative block aspect-square w-full overflow-hidden rounded-2xl bg-[#faf6ee]"
+                            >
+                              {product.imageUrl ? (
+                                <Image
+                                  src={product.imageUrl}
+                                  alt={product.name}
+                                  fill
+                                  className="object-cover transition duration-500 group-hover:scale-105"
+                                  sizes="(min-width: 1024px) 25vw, 50vw"
+                                />
+                              ) : (
+                                <div className="flex h-full w-full items-center justify-center text-3xl">
+                                  🍬
+                                </div>
+                              )}
+
+                              {product.categoryName && (
+                                <div className="absolute top-2 left-2 rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#3b1e54] shadow-xs backdrop-blur-md">
+                                  {product.categoryName}
+                                </div>
+                              )}
+                            </Link>
+
+                            {/* Name & Pack Size */}
+                            <div className="mt-3 space-y-1">
+                              <Link href={`/shop/${product.slug}`}>
+                                <h3 className="font-[family-name:var(--font-display)] text-sm sm:text-base font-bold text-[#24142e] group-hover:text-[#3b1e54] transition line-clamp-2 min-h-[2.5rem] leading-snug">
+                                  {product.name}
+                                </h3>
+                              </Link>
+
+                              <div className="flex items-center justify-between text-[11px] text-slate-500">
+                                <span>Pack: <strong>{primaryVariant?.weight || "250 g"}</strong></span>
+                                {hasMultipleVariants && (
+                                  <span className="text-[#b45309] font-semibold">
+                                    +{product.variants.length - 1} sizes
+                                  </span>
+                                )}
+                              </div>
+                            </div>
                           </div>
-                        )}
 
-                        {product.categoryName && (
-                          <div className="absolute top-2 left-2 rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#3b1e54] shadow-xs backdrop-blur-md">
-                            {product.categoryName}
+                          {/* Price & Purchase Action */}
+                          <div className="mt-3 pt-2.5 border-t border-slate-100 space-y-2">
+                            <div className="flex items-baseline justify-between gap-2 flex-wrap">
+                              <div className="flex items-baseline gap-2 flex-wrap">
+                                <span className="text-base sm:text-lg font-bold text-[#24142e]">
+                                  {formatInr(displayPrice)}
+                                </span>
+                                {primaryVariant?.discountedPrice && primaryVariant.price > displayPrice && (
+                                  <span className="text-xs text-slate-500 line-through">
+                                    {formatInr(primaryVariant.price)}
+                                  </span>
+                                )}
+                                {primaryVariant?.discountedPrice && primaryVariant.price > displayPrice && (
+                                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-200/70">
+                                    {Math.round(((primaryVariant.price - displayPrice) / primaryVariant.price) * 100)}% OFF
+                                  </span>
+                                )}
+                              </div>
+                              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0">
+                                100% Desi Ghee
+                              </span>
+                            </div>
+
+                            {/* Button */}
+                            <Magnetic className="w-full">
+                              <button
+                                type="button"
+                                onClick={() => handleOpenModal(product)}
+                                className="btn-purple w-full rounded-xl py-2 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                              >
+                                <span>{hasMultipleVariants ? "Choose options" : "Add to cart"}</span>
+                                <span>{hasMultipleVariants ? "▾" : "🛒"}</span>
+                              </button>
+                            </Magnetic>
                           </div>
-                        )}
-                      </Link>
-
-                      {/* Name & Pack Size */}
-                      <div className="mt-3 space-y-1">
-                        <Link href={`/shop/${product.slug}`}>
-                          <h3 className="font-[family-name:var(--font-display)] text-sm sm:text-base font-bold text-[#24142e] group-hover:text-[#3b1e54] transition line-clamp-2 min-h-[2.5rem] leading-snug">
-                            {product.name}
-                          </h3>
-                        </Link>
-
-                        <div className="flex items-center justify-between text-[11px] text-slate-500">
-                          <span>Pack: <strong>{primaryVariant?.weight || "250 g"}</strong></span>
-                          {hasMultipleVariants && (
-                            <span className="text-[#b45309] font-semibold">
-                              +{product.variants.length - 1} sizes
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Price & Purchase Action */}
-                    <div className="mt-3 pt-2.5 border-t border-slate-100 space-y-2">
-                      <div className="flex items-baseline justify-between gap-2 flex-wrap">
-                        <div className="flex items-baseline gap-2 flex-wrap">
-                          <span className="text-base sm:text-lg font-bold text-[#24142e]">
-                            {formatInr(displayPrice)}
-                          </span>
-                          {primaryVariant?.discountedPrice && primaryVariant.price > displayPrice && (
-                            <span className="text-xs text-slate-500 line-through">
-                              {formatInr(primaryVariant.price)}
-                            </span>
-                          )}
-                          {primaryVariant?.discountedPrice && primaryVariant.price > displayPrice && (
-                            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-200/70">
-                              {Math.round(((primaryVariant.price - displayPrice) / primaryVariant.price) * 100)}% OFF
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0">
-                          100% Desi Ghee
-                        </span>
-                      </div>
-
-                      {/* Button */}
-                      <Magnetic className="w-full">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenModal(product)}
-                          className="btn-purple w-full rounded-xl py-2 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
-                        >
-                          <span>{hasMultipleVariants ? "Choose options" : "Add to cart"}</span>
-                          <span>{hasMultipleVariants ? "▾" : "🛒"}</span>
-                        </button>
-                      </Magnetic>
-                    </div>
-                  </article>
-                );
-              })}
+                        </article>
+                      </CarouselItem>
+                    );
+                  })}
+                </CarouselContent>
+                <CarouselNavigation alwaysShow />
+                <CarouselIndicator className="-bottom-5" />
+              </Carousel>
             </div>
           </div>
         </section>
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          6.5. FIND YOUR MITHAI TASTE QUIZ CTA
+          6.5. FIND YOUR MITHAI TASTE QUIZ CTA (Full-Width Body Section)
          ───────────────────────────────────────────────────────────── */}
-      {isSecEnabled("tasteQuiz") && (
-        <div className={isSecNavy("tasteQuiz") ? "bg-gradient-to-br from-[#071c54] to-[#0b2f8a] text-white" : ""}>
-          <TasteQuizCta />
-        </div>
-      )}
+      {isSecEnabled("tasteQuiz") && <TasteQuizCta />}
 
       {/* ─────────────────────────────────────────────────────────────
           7. BENEFITS & PINCODE DELIVERY CHECKING

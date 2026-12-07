@@ -91,7 +91,7 @@ const POLICIES = {
       },
       {
         heading: "2. Transit Damage & Tamper Seal Guarantee",
-        text: "If your parcel arrives damaged, wet, or with a broken tamper-evident ghee seal, photograph the box and notify us within 6 hours of delivery on WhatsApp (+91 88661 69447) for an immediate free fresh replacement or store credit voucher.",
+        text: "If your parcel arrives damaged, wet, or with a broken tamper-evident ghee seal, photograph the box and notify us within 1 hour of delivery on WhatsApp (+91 88661 69447) for an immediate free fresh replacement or store credit voucher. After 1 hour of delivery, products cannot be returned or exchanged.",
       },
     ],
   },
@@ -128,12 +128,26 @@ interface DbCmsPage {
   updatedAt?: string;
 }
 
+const POLICY_SLUG_MAP: Record<PolicyKey, string[]> = {
+  terms: ["terms"],
+  shipping: ["shipping-policy", "shipping"],
+  privacy: ["privacy-policy", "privacy"],
+  cancellation: ["cancellation-policy", "cancellation"],
+  returns: ["returns-policy", "return-policy", "returns"],
+  refund: ["refund-policy", "refund"],
+};
+const BUILTIN_POLICY_SLUGS = new Set(Object.values(POLICY_SLUG_MAP).flat());
+
 function PoliciesContent() {
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab") as string | null;
   const initialKey = tabParam || "terms";
   const [activeKey, setActiveKey] = useState<string>(initialKey);
   const [dbPages, setDbPages] = useState<DbCmsPage[]>([]);
+
+  useEffect(() => {
+    if (tabParam) setActiveKey(tabParam);
+  }, [tabParam]);
 
   useEffect(() => {
     fetch("/api/pages")
@@ -147,13 +161,9 @@ function PoliciesContent() {
   }, []);
 
   // Check if current tab matches an admin-managed database CMS page
-  const matchedDbPage = dbPages.find(
-    (p) =>
-      p.slug.toLowerCase() === activeKey.toLowerCase() ||
-      (activeKey === "terms" && p.slug === "terms") ||
-      (activeKey === "privacy" && p.slug === "privacy-policy") ||
-      (activeKey === "shipping" && p.slug === "shipping-policy")
-  );
+  const keyLower = activeKey.toLowerCase();
+  const mappedSlugs = POLICY_SLUG_MAP[keyLower as PolicyKey] || [keyLower];
+  const matchedDbPage = dbPages.find((p) => mappedSlugs.includes(p.slug.toLowerCase()));
 
   const fallbackPolicy = POLICIES[activeKey as PolicyKey] || POLICIES.terms;
 
@@ -195,12 +205,7 @@ function PoliciesContent() {
 
         {/* Dynamic Admin-Created Custom Pages */}
         {dbPages
-          .filter(
-            (p) =>
-              p.slug !== "terms" &&
-              p.slug !== "privacy-policy" &&
-              p.slug !== "shipping-policy"
-          )
+          .filter((p) => !BUILTIN_POLICY_SLUGS.has(p.slug.toLowerCase()))
           .map((p) => {
             const isSelected = activeKey === p.slug;
             return (

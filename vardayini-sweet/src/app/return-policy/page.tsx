@@ -4,7 +4,7 @@ import { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Perishable Sweets Exchange & Return Policy | Vardayini Sweet Mart",
   description:
-    "Review our 24-hour exchange and refund policy for perishable sweets and savouries handcrafted fresh in Kalol, Gujarat.",
+    "Review our 1-hour exchange and refund policy for perishable sweets and savouries handcrafted fresh in Kalol, Gujarat.",
 };
 
 export default function ReturnPolicyPage() {
@@ -22,7 +22,7 @@ export default function ReturnPolicyPage() {
           </div>
 
           <div className="inline-flex items-center gap-2 rounded-full bg-[#dfb755]/20 border border-[#dfb755]/50 px-3.5 py-1 text-xs font-bold text-[#dfb755]">
-            <span>⏱️ 24-Hour Perishable SLA</span>
+            <span>⏱️ 1-Hour Perishable SLA</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight font-[family-name:var(--font-display)]">
@@ -46,10 +46,10 @@ export default function ReturnPolicyPage() {
             </div>
             <div className="space-y-1.5">
               <h2 className="text-lg sm:text-xl font-bold text-[#071c54]">
-                The 24-Hour Perishable Guarantee
+                The 1-Hour Perishable Guarantee
               </h2>
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                Customers must file any exchange or return claim <strong>within 24 hours of delivery</strong>.
+                Customers must file any exchange or return claim <strong>within 1 hour of delivery</strong>. After 1 hour of delivery, products are not eligible for return or exchange.
                 Every request requires a valid <strong>Order Number</strong> and <strong>clear photographic proof</strong> of
                 the parcel, product, and defective condition.
               </p>
@@ -59,7 +59,7 @@ export default function ReturnPolicyPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[#dfb755]/20 text-xs text-slate-700">
             <div className="flex items-center gap-2">
               <span className="text-emerald-600 font-bold text-base">✓</span>
-              <span><strong>Within 24 Hours:</strong> Strictly observed SLA</span>
+              <span><strong>Within 1 Hour:</strong> Strictly observed SLA</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-emerald-600 font-bold text-base">✓</span>
@@ -155,7 +155,7 @@ export default function ReturnPolicyPage() {
               </li>
               <li className="flex items-start gap-2.5">
                 <span className="text-rose-600 font-bold shrink-0">✕</span>
-                <span><strong>Claims past 24 hours:</strong> Any notice received after 24 hours of marked delivery cannot be accepted due to perishable shelf life.</span>
+                <span><strong>Claims past 1 hour:</strong> Any notice received after 1 hour of marked delivery cannot be returned or exchanged due to perishable shelf life.</span>
               </li>
             </ul>
           </div>
@@ -169,7 +169,7 @@ export default function ReturnPolicyPage() {
 
           <ol className="space-y-4 text-xs sm:text-sm text-slate-700 list-decimal list-inside">
             <li className="pl-2 leading-relaxed">
-              <strong>Check Delivery Timestamp:</strong> Ensure your order was delivered within the last 24 hours.
+              <strong>Check Delivery Timestamp:</strong> Ensure your order was delivered within the last 1 hour.
             </li>
             <li className="pl-2 leading-relaxed">
               <strong>Take Clear Photos:</strong> Capture the parcel shipping label, the box condition, and the affected sweet/farsan item.

@@ -507,7 +507,7 @@ export function OverviewTab({
               <span className="text-xl sm:text-2xl select-none">🪔</span>
             </h1>
             <p className="text-xs sm:text-sm text-white/80 max-w-3xl mt-1 leading-relaxed">
-              Real-time dispatch telemetry, perishable 24h quality control, and handcrafted confectionery catalog management.
+              Real-time dispatch telemetry, perishable 1h quality control, and handcrafted confectionery catalog management.
             </p>
           </div>
 
@@ -548,7 +548,7 @@ export function OverviewTab({
                 {pendingReturns} <span className="text-xs font-normal text-white/70 font-sans">claims</span>
               </span>
               <span className="text-[11px] text-white/70 block mt-0.5">
-                24-hour perishable SLA compliance
+                1-hour perishable SLA compliance
               </span>
             </div>
 

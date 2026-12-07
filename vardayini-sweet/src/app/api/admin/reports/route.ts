@@ -50,13 +50,37 @@ export async function GET(req: Request) {
       return NextResponse.json({ logins: rows });
     }
 
-    // 2. OTP AUDIT LOGS REPORT
+    // 2. OTP AUDIT LOGS REPORT (Real Fast2SMS logs from MongoDB Atlas + SQLite)
     if (type === "otp") {
-      let rows: any[] = [];
+      const merged: any[] = [];
+      const seen = new Set<string>();
+
+      try {
+        const { listOtpLogsFromMongo } = await import("@/lib/mongodb");
+        const mongoRows = await listOtpLogsFromMongo(200);
+        for (const doc of mongoRows) {
+          const timeStr = doc.createdAt ? new Date(doc.createdAt).toISOString() : new Date().toISOString();
+          const key = `${doc.phone}|${doc.otp_code}|${doc.purpose}|${timeStr.slice(0, 16)}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          merged.push({
+            id: `OTP-${String(doc._id).slice(-6).toUpperCase()}`,
+            phone: doc.phone || "",
+            purpose: doc.purpose || "login",
+            otp: doc.otp_code || "",
+            gateway: doc.gateway || "Fast2SMS Quick Route",
+            status: doc.status || "Pending",
+            time: timeStr,
+          });
+        }
+      } catch (mongoErr) {
+        console.warn("[Reports API] MongoDB OTP lookup notice:", mongoErr);
+      }
+
       try {
         const { getSqliteDb } = await import("@/db");
         const sqlite = getSqliteDb();
-        const raw = sqlite.prepare(`
+        const sqlRows = sqlite.prepare(`
           SELECT 
             'OTP-' || id as id,
             phone,
@@ -68,13 +92,24 @@ export async function GET(req: Request) {
           FROM otp_logs
           ORDER BY id DESC
           LIMIT 200
-        `).all();
-        rows = raw;
+        `).all() as any[];
+
+        for (const r of sqlRows) {
+          const isoTime = r.time ? new Date(String(r.time).replace(" ", "T") + (String(r.time).includes("Z") ? "" : "Z")).toISOString() : "";
+          const key = `${r.phone}|${r.otp}|${r.purpose}|${isoTime.slice(0, 16)}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          merged.push({
+            ...r,
+            time: isoTime || r.time,
+          });
+        }
       } catch (sqlErr) {
         console.warn("[Reports API] OTP fallback error:", sqlErr);
       }
 
-      return NextResponse.json({ otps: rows });
+      merged.sort((a, b) => new Date(b.time || 0).getTime() - new Date(a.time || 0).getTime());
+      return NextResponse.json({ otps: merged.slice(0, 200) });
     }
 
     // 3. TRANSACTIONAL EMAIL DISPATCH REPORT

@@ -374,7 +374,7 @@ export function CheckoutForm({
     }
 
     if (!agreedToReturnPolicy) {
-      setGlobalError("Please agree to the 24-Hour Perishable Sweets Exchange & Return Policy to proceed.");
+      setGlobalError("Please agree to the 1-Hour Perishable Sweets Exchange & Return Policy to proceed.");
       return;
     }
 
@@ -1180,15 +1180,15 @@ export function CheckoutForm({
         </div>
       </fieldset>
 
-      {/* 24-Hour Perishable Sweets Exchange & Return Policy Agreement */}
+      {/* 1-Hour Perishable Sweets Exchange & Return Policy Agreement */}
       <div className="rounded-2xl border border-amber-300/80 bg-gradient-to-r from-amber-50/80 via-white to-amber-50/40 p-4 space-y-2.5">
         <div className="flex items-start gap-2.5">
           <span className="text-base shrink-0">🛡️</span>
           <div className="text-xs text-slate-700 leading-relaxed">
             <span className="font-bold text-[#071c54] block mb-0.5">
-              Perishable Sweets 24-Hour Policy Notice:
+              Perishable Sweets 1-Hour Policy Notice:
             </span>
-            Sweets and farsan are perishable food items made fresh daily. Exchanges or refunds are accepted only for wrong items, damaged packaging, spoiled product, or missing items reported within <strong>24 hours of delivery</strong> with order number and photo proof. Changes of mind or opened/eaten items are not eligible.
+            Sweets and farsan are perishable food items made fresh daily. Exchanges or refunds are accepted only for wrong items, damaged packaging, spoiled product, or missing items reported within <strong>1 hour of delivery</strong> with order number and photo proof. After 1 hour of delivery, products cannot be returned or exchanged.
           </div>
         </div>
 
@@ -1212,7 +1212,7 @@ export function CheckoutForm({
               target="_blank"
               className="text-[#071c54] underline hover:text-[#c45c26]"
             >
-              24-Hour Perishable Sweets Exchange &amp; Return Policy
+              1-Hour Perishable Sweets Exchange &amp; Return Policy
             </Link>{" "}
             <span className="text-rose-600">*</span>
           </span>

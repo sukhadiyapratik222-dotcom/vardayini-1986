@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { cmsPages } from "@/db/schema";
+import { ensureSeeded } from "@/db/seed";
 import { requireAdmin, logActivity } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +13,7 @@ export const dynamic = "force-dynamic";
  * Protected: Admin or Super Admin with pages permission.
  */
 export async function GET(req: Request) {
+  await ensureSeeded();
   const auth = await requireAdmin(req, "pages:view");
   if (auth.error) return auth.error;
 

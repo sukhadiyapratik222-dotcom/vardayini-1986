@@ -20,7 +20,7 @@ const esc = (v) => {
   return "'" + String(v).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
 };
 
-let out = "-- Vardayini Sweet Mart Complete MySQL Export\nSET FOREIGN_KEY_CHECKS=0;\n\n";
+let out = "SET FOREIGN_KEY_CHECKS=0;\n\n";
 
 for (const t of tables) {
   const colsInfo = db.prepare(`PRAGMA table_info(\`${t}\`)`).all();
@@ -36,7 +36,6 @@ for (const t of tables) {
   const rows = db.prepare(`SELECT * FROM \`${t}\``).all();
   if (rows.length) {
     const cols = colsInfo.map((c) => c.name);
-    out += `-- Table: ${t} (${rows.length} rows)\n`;
     for (const r of rows) {
       out += `INSERT IGNORE INTO \`${t}\` (${cols.map((c) => `\`${c}\``).join(", ")}) VALUES (${cols.map((c) => esc(r[c])).join(", ")});\n`;
     }

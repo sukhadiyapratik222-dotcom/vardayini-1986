@@ -61,6 +61,8 @@ export interface SpecialItemsConfig {
   productIds?: number[];
   linkText?: string;
   linkUrl?: string;
+  autoScroll?: boolean;
+  autoScrollIntervalMs?: number;
 }
 
 interface HomePageClientProps {
@@ -244,8 +246,8 @@ export function HomePageClient({
 
           <div className="relative pb-12 overflow-hidden px-2 sm:px-5 md:px-8">
             <Carousel
-              autoplay={true}
-              autoplayInterval={3500}
+              autoplay={specialItemsConfig?.autoScroll !== false}
+              autoplayInterval={Math.max(1500, Number(specialItemsConfig?.autoScrollIntervalMs) || 3500)}
               pauseOnHover={true}
               loop={true}
               className="w-full"

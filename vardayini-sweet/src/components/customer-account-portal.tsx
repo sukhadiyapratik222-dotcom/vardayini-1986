@@ -819,7 +819,7 @@ export function CustomerAccountPortal({
                     Orders &amp; Returns Desk
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Review delivery timelines, download tax invoices, and initiate 24-hour return claims
+                    Review delivery timelines, download tax invoices, and initiate 1-hour return claims
                   </p>
                 </div>
                 <Link
@@ -1246,7 +1246,7 @@ export function CustomerAccountPortal({
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-rose-600 font-bold shrink-0">2.</span>
-                      <span><strong>Settled Returns &amp; Claims:</strong> Any active return request within our 24-hour perishable SLA must be concluded and associated refund disbursements finalized prior to closure.</span>
+                      <span><strong>Settled Returns &amp; Claims:</strong> Any active return request within our 1-hour perishable SLA must be concluded and associated refund disbursements finalized prior to closure.</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-rose-600 font-bold shrink-0">3.</span>
@@ -1957,15 +1957,15 @@ function OrderCard({
             </button>
           )}
 
-          {/* 6. Return / Exchange (Strict 24h SLA for delivered orders) */}
+          {/* 6. Return / Exchange (Strict 1h SLA for delivered orders) */}
           {order.canReturn && (
             <Link
               href={returnHref}
               className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold transition flex items-center gap-1 shadow-2xs"
-              title="Claim within 24 hours of delivery under perishable food return policy"
+              title="Claim within 1 hour of delivery under perishable food return policy"
             >
               <span>🛡️</span>
-              <span>Return / Exchange (24h)</span>
+              <span>Return / Exchange (1h)</span>
             </Link>
           )}
           {activeReturnObj && (

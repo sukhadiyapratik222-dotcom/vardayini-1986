@@ -29,6 +29,7 @@ export function TasteQuizClient() {
   const [showLeadCapture, setShowLeadCapture] = useState(false);
 
   // Lead capture form
+  const [leadUserId, setLeadUserId] = useState<number | null>(null);
   const [leadName, setLeadName] = useState("");
   const [leadPhone, setLeadPhone] = useState("");
   const [leadEmail, setLeadEmail] = useState("");
@@ -48,9 +49,10 @@ export function TasteQuizClient() {
     async function loadQuizData() {
       try {
         setLoading(true);
-        const [qRes, sRes] = await Promise.all([
+        const [qRes, sRes, meRes] = await Promise.all([
           fetch("/api/quiz/questions"),
           fetch("/api/quiz/settings"),
+          fetch("/api/auth/me").catch(() => null),
         ]);
 
         if (qRes.ok) {
@@ -64,6 +66,18 @@ export function TasteQuizClient() {
           const sData = await sRes.json();
           if (sData.settings) {
             setSettings(sData.settings);
+          }
+        }
+
+        if (meRes?.ok) {
+          const meData = await meRes.json();
+          const u = meData?.user;
+          if (u) {
+            if (typeof u.id === "number") setLeadUserId(u.id);
+            if (u.name?.trim()) setLeadName((prev) => prev || u.name.trim());
+            const contact = (u.phone || u.email || "").trim();
+            if (contact) setLeadPhone((prev) => prev || contact);
+            if (u.email?.trim()) setLeadEmail((prev) => prev || u.email.trim());
           }
         }
       } catch (err) {
@@ -367,11 +381,11 @@ export function TasteQuizClient() {
     setLeadError("");
 
     const trimmedInput = leadPhone.trim();
-    // Normalize: auto-correct common typos like letter 'o' or 'O' in place of '0'
-    const normalized = trimmedInput.replace(/[oO]/g, "0");
-    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized);
-    const digitsOnly = normalized.replace(/\D/g, "");
-    const isPhone = digitsOnly.length >= 10 && digitsOnly.length <= 13;
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedInput);
+    // Normalize: auto-correct common typos like letter 'o' or 'O' in place of '0' for phone numbers only
+    const phoneCandidate = isEmail ? "" : trimmedInput.replace(/[oO]/g, "0");
+    const digitsOnly = phoneCandidate.replace(/\D/g, "");
+    const isPhone = !isEmail && digitsOnly.length >= 10 && digitsOnly.length <= 13;
 
     if (!isEmail && !isPhone) {
       setLeadError("Please enter a valid 10-digit mobile number or email address.");
@@ -379,7 +393,7 @@ export function TasteQuizClient() {
     }
 
     const finalPhone = isPhone ? digitsOnly.slice(-10) : "";
-    const finalEmail = isEmail ? normalized : "";
+    const finalEmail = isEmail ? trimmedInput : leadEmail.trim();
 
     setLeadSubmitting(true);
 
@@ -399,6 +413,7 @@ export function TasteQuizClient() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          userId: leadUserId,
           name: leadName.trim(),
           phone: finalPhone,
           email: finalEmail,
@@ -818,6 +833,7 @@ export function TasteQuizClient() {
               <input
                 type="text"
                 required
+                autoComplete="name"
                 value={leadName}
                 onChange={(e) => setLeadName(e.target.value)}
                 placeholder="e.g. Ramesh Bhai"
@@ -830,6 +846,7 @@ export function TasteQuizClient() {
               <input
                 type="text"
                 required
+                autoComplete="tel email"
                 value={leadPhone}
                 onChange={(e) => {
                   setLeadPhone(e.target.value);

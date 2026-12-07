@@ -517,8 +517,9 @@ export async function syncStoreToMongo(store: {
   try {
     const db = await getMongoDb();
     if (!db) return;
+    const filter = store.id ? { id: store.id } : { name: store.name, city: store.city };
     await db.collection("stores").updateOne(
-      { name: store.name, city: store.city },
+      filter,
       {
         $set: {
           ...store,
@@ -763,6 +764,36 @@ export async function updateOtpStatusInMongo(filter: any, status: string) {
     await col.updateMany(filter, { $set: { status, updatedAt: new Date() } });
   } catch (err) {
     console.warn("[MongoDB] updateOtpStatusInMongo notice:", err);
+  }
+}
+
+export async function updateOtpLogInMongo(
+  filter: any,
+  fields: { status?: string; gateway?: string }
+) {
+  try {
+    const db = await getMongoDb();
+    if (!db) return;
+    const col = db.collection("otp_logs");
+    await col.updateMany(filter, { $set: { ...fields, updatedAt: new Date() } });
+  } catch (err) {
+    console.warn("[MongoDB] updateOtpLogInMongo notice:", err);
+  }
+}
+
+export async function listOtpLogsFromMongo(limit = 200) {
+  try {
+    const db = await getMongoDb();
+    if (!db) return [];
+    const col = db.collection("otp_logs");
+    return await col
+      .find({})
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(limit)
+      .toArray();
+  } catch (err) {
+    console.warn("[MongoDB] listOtpLogsFromMongo notice:", err);
+    return [];
   }
 }
 

@@ -141,13 +141,20 @@ describe("Fast2SMS OTP Service - Vardayini Sweet Mart", () => {
         expect(result.success).toBe(true);
         expect(result.otp).toBeUndefined();
         expect(result.otpProof).toBeDefined();
+
+        const sqlite = getSqliteDb();
+        const record = sqlite
+          .prepare("SELECT gateway, status FROM otp_logs WHERE phone = ? AND purpose = 'order' ORDER BY id DESC LIMIT 1")
+          .get("9876543212") as any;
+        expect(record.gateway).toBe("Fast2SMS Quick Route");
+        expect(record.status).toBe("Pending");
       } finally {
         vi.unstubAllGlobals();
         vi.unstubAllEnvs();
       }
     });
 
-    it("does not return a usable OTP when live SMS dispatch fails", async () => {
+    it("does not return a usable OTP when live SMS dispatch fails and marks otp_logs Failed", async () => {
       vi.stubEnv("NODE_ENV", "production");
       vi.stubEnv("FAST2SMS_API_KEY", "test-fast2sms-key");
       vi.stubGlobal(
@@ -161,6 +168,13 @@ describe("Fast2SMS OTP Service - Vardayini Sweet Mart", () => {
         expect(result.success).toBe(false);
         expect(result.otp).toBeUndefined();
         expect(result.otpProof).toBeUndefined();
+
+        const sqlite = getSqliteDb();
+        const record = sqlite
+          .prepare("SELECT gateway, status FROM otp_logs WHERE phone = ? AND purpose = 'order' ORDER BY id DESC LIMIT 1")
+          .get("9876543213") as any;
+        expect(record.gateway).toBe("Fast2SMS Quick Route");
+        expect(record.status).toBe("Failed");
       } finally {
         vi.unstubAllGlobals();
         vi.unstubAllEnvs();

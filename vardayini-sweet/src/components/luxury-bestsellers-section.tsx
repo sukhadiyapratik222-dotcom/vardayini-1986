@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -149,11 +150,15 @@ export function LuxuryBestsellersSection({
   const [wishlist, setWishlist] = useState<Record<string, boolean>>({});
   const [poppingId, setPoppingId] = useState<string | null>(null);
 
-  // Horizontal scroll state
+  // Horizontal scroll & auto-scroll state
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const resumeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const displayItems = items && items.length > 0 ? items : DEFAULT_ITEMS;
 
   const checkScroll = () => {
     const el = scrollContainerRef.current;
@@ -175,12 +180,42 @@ export function LuxuryBestsellersSection({
       el.removeEventListener("scroll", checkScroll);
       window.removeEventListener("resize", checkScroll);
     };
-  }, [items]);
+  }, [displayItems.length]);
+
+  useEffect(() => {
+    if (isPaused || displayItems.length <= 1) return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    const timer = setInterval(() => {
+      const el = scrollContainerRef.current;
+      if (!el) return;
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 8) return;
+
+      if (el.scrollLeft >= maxScroll - 8) {
+        el.scrollTo({ left: 0, behavior: "smooth" });
+      } else {
+        const firstCard = el.firstElementChild as HTMLElement | null;
+        const cardStep = firstCard ? firstCard.clientWidth + 16 : 260;
+        el.scrollBy({ left: cardStep, behavior: "smooth" });
+      }
+    }, 3200);
+
+    return () => clearInterval(timer);
+  }, [isPaused, displayItems.length]);
+
+  useEffect(() => {
+    return () => {
+      if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
+    };
+  }, []);
 
   const scroll = (direction: "left" | "right") => {
     const el = scrollContainerRef.current;
     if (!el) return;
-    const firstCard = el.firstElementChild as HTMLElement;
+    const firstCard = el.firstElementChild as HTMLElement | null;
     const cardStep = firstCard ? firstCard.clientWidth + 16 : 240;
     const scrollAmount = direction === "left" ? -cardStep * 2 : cardStep * 2;
     el.scrollBy({ left: scrollAmount, behavior: "smooth" });
@@ -261,8 +296,6 @@ export function LuxuryBestsellersSection({
     }
   };
 
-  const displayItems = items && items.length > 0 ? items : DEFAULT_ITEMS;
-
   return (
     <section
       aria-label="Best Sellers"
@@ -331,8 +364,25 @@ export function LuxuryBestsellersSection({
           </div>
         </div>
 
-        {/* Product Carousel Container (1 line: 5 products on desktop, remainder scrollable) */}
-        <div className="relative group/carousel">
+        {/* Product Carousel Container (1 line: 5 products on desktop, auto-scrolling & remainder scrollable) */}
+        <div
+          className="relative group/carousel"
+          onMouseEnter={() => {
+            if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
+            setIsPaused(true);
+          }}
+          onMouseLeave={() => setIsPaused(false)}
+          onTouchStart={() => {
+            if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
+            setIsPaused(true);
+          }}
+          onTouchEnd={() => {
+            if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
+            resumeTimeoutRef.current = setTimeout(() => setIsPaused(false), 2500);
+          }}
+          onFocusCapture={() => setIsPaused(true)}
+          onBlurCapture={() => setIsPaused(false)}
+        >
           {/* Floating Left Arrow (Desktop) */}
           {canScrollLeft && (
             <button
@@ -370,16 +420,26 @@ export function LuxuryBestsellersSection({
               msOverflowStyle: "none",
             }}
           >
-            {displayItems.map((item) => {
+            {displayItems.map((item, idx) => {
               const isWishlisted = !!wishlist[item.id];
               const isPopping = poppingId === item.id;
               const isAdding = loadingId === item.id;
               const isSuccess = addedId === item.id;
 
               return (
-                <article
+                <motion.article
                   key={item.id}
-                  className="flex-none snap-start w-[72vw] sm:w-[calc((100%-1.25rem)/2)] md:w-[calc((100%-2*1rem)/3)] lg:w-[calc((100%-4*1rem)/5)] group relative flex flex-col justify-between rounded-3xl bg-[#7a1c1c] text-white p-3.5 sm:p-4 shadow-xl transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl overflow-hidden border border-white/10"
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  whileHover={{ y: -6, scale: 1.015 }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 260,
+                    damping: 22,
+                    delay: Math.min(idx, 4) * 0.05,
+                  }}
+                  className="flex-none snap-start w-[72vw] sm:w-[calc((100%-1.25rem)/2)] md:w-[calc((100%-2*1rem)/3)] lg:w-[calc((100%-4*1rem)/5)] group relative flex flex-col justify-between rounded-3xl bg-[#7a1c1c] text-white p-3.5 sm:p-4 shadow-xl hover:shadow-2xl overflow-hidden border border-white/10"
                 >
                   {/* Subtle Festive Pattern Glow */}
                   <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#dfb755]/15 blur-2xl group-hover:bg-[#dfb755]/25 transition duration-500" />
@@ -466,11 +526,12 @@ export function LuxuryBestsellersSection({
 
                   {/* "ADD TO BAG >" Button */}
                   <div className="mt-3 pt-2.5 border-t border-white/15">
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={{ scale: 0.96 }}
                       onClick={(e) => handleAddToCart(item, e)}
                       disabled={isAdding}
-                      className="gold-shimmer-btn w-full rounded-full py-2 px-3 text-[11px] font-bold uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-1 cursor-pointer shadow-lg active:scale-95 bg-[#140638] text-white hover:bg-[#200b54] border border-[#dfb755]/40 hover:border-[#dfb755]"
+                      className="gold-shimmer-btn w-full rounded-full py-2 px-3 text-[11px] font-bold uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-1 cursor-pointer shadow-lg bg-[#140638] text-white hover:bg-[#200b54] border border-[#dfb755]/40 hover:border-[#dfb755]"
                     >
                       {isAdding ? (
                         <span>Adding...</span>
@@ -484,9 +545,9 @@ export function LuxuryBestsellersSection({
                           </span>
                         </>
                       )}
-                    </button>
+                    </motion.button>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
           </div>

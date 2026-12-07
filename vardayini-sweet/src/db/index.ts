@@ -66,7 +66,6 @@ function seedReportsDataIfEmpty(sqlite: DatabaseSync) {
   try {
     const emailCount = (sqlite.prepare("SELECT count(*) as count FROM email_logs").get() as any)?.count || 0;
     const smsCount = (sqlite.prepare("SELECT count(*) as count FROM sms_logs").get() as any)?.count || 0;
-    const otpCount = (sqlite.prepare("SELECT count(*) as count FROM otp_logs").get() as any)?.count || 0;
 
     const orders = sqlite.prepare("SELECT id, order_number, guest_name, guest_phone, user_id, status, total, created_at, address_snapshot FROM orders ORDER BY id ASC").all() as any[];
     const users = sqlite.prepare("SELECT id, name, email, phone, role, created_at FROM users").all() as any[];
@@ -130,35 +129,6 @@ function seedReportsDataIfEmpty(sqlite: DatabaseSync) {
           "VRDYNI",
           "Delivered",
           o.created_at || new Date().toISOString()
-        );
-      }
-    }
-
-    if (otpCount === 0) {
-      const insertOtp = sqlite.prepare(`
-        INSERT INTO otp_logs (phone, otp_code, purpose, gateway, status, created_at)
-        VALUES (?, ?, ?, ?, ?, ?)
-      `);
-      const samplePhones = [
-        ...users.map((u: any) => ({ phone: u.phone, name: u.name, purpose: "Customer Account Sign-In", time: u.created_at })),
-        ...orders.slice(-15).map((o: any) => ({
-          phone: o.guest_phone || "9825019760",
-          name: o.guest_name,
-          purpose: "Guest Checkout Verification",
-          time: o.created_at
-        }))
-      ];
-      for (const item of samplePhones) {
-        if (!item.phone) continue;
-        const phone = item.phone.startsWith("+91") ? item.phone : "+91 " + item.phone;
-        const code = String(Math.floor(100000 + Math.random() * 900000));
-        insertOtp.run(
-          phone,
-          code,
-          item.purpose,
-          "Fast2SMS DLT",
-          "Verified",
-          item.time || new Date().toISOString()
         );
       }
     }
@@ -1276,9 +1246,20 @@ export async function hydrateFromMongoIfNeeded() {
           for (const s of mongoStores) {
             try {
               sqlite.prepare(`
-                INSERT INTO stores (id, name, address, city, pincode, phone, hours, lat, lng, map_url)
-                VALUES (null, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-              `).run(s.name, s.address, s.city, s.pincode, s.phone, s.hours, Number(s.lat), Number(s.lng), s.mapUrl || null);
+                INSERT OR REPLACE INTO stores (id, name, address, city, pincode, phone, hours, lat, lng, map_url)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              `).run(
+                s.id || null,
+                s.name,
+                s.address,
+                s.city,
+                s.pincode,
+                s.phone,
+                s.hours,
+                s.lat != null ? String(s.lat) : null,
+                s.lng != null ? String(s.lng) : null,
+                s.mapUrl || null
+              );
             } catch {}
           }
         }

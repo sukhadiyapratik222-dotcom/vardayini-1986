@@ -246,11 +246,26 @@ export function OutletsSection({
         resolvedLng = String(match.lng);
       }
 
-      const directMapUrl = store.mapUrl?.trim() && !store.mapUrl.includes("q=0,0") && !store.mapUrl.includes("q=null")
-        ? store.mapUrl.trim()
-        : match?.mapUrl || `https://maps.google.com/maps?q=${resolvedLat},${resolvedLng}`;
+      const trimmedMapUrl = store.mapUrl?.trim() || "";
+      const isInvalidMapUrl = !trimmedMapUrl || trimmedMapUrl.includes("q=0,0") || trimmedMapUrl.includes("q=null");
+      // If mapUrl is a raw ?q=lat,lng link that disagrees with updated lat/lng from admin, prefer the live lat/lng
+      const coordQueryMatch = trimmedMapUrl.match(/maps\.google\.com\/maps\?q=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/i);
+      const isStaleCoordUrl = Boolean(
+        coordQueryMatch &&
+        hasValidLat &&
+        hasValidLng &&
+        (Math.abs(Number(coordQueryMatch[1]) - Number(resolvedLat)) > 0.0001 ||
+          Math.abs(Number(coordQueryMatch[2]) - Number(resolvedLng)) > 0.0001)
+      );
 
-      const resolvedDirectionsUrl = `https://maps.google.com/maps?q=${resolvedLat},${resolvedLng}`;
+      const coordsMapUrl = `https://maps.google.com/maps?q=${resolvedLat},${resolvedLng}`;
+      const directMapUrl = !isInvalidMapUrl && !isStaleCoordUrl
+        ? trimmedMapUrl
+        : hasValidLat && hasValidLng
+          ? coordsMapUrl
+          : match?.mapUrl || coordsMapUrl;
+
+      const resolvedDirectionsUrl = !isInvalidMapUrl && !isStaleCoordUrl ? trimmedMapUrl : coordsMapUrl;
 
       const storeImage = store.image || store.imageUrl || match?.image || '/images/shop.jpg';
 
@@ -400,9 +415,9 @@ export function OutletContactCard({ outlet }: OutletContactCardProps) {
     ? `${outlet.name}, ${outlet.address}, ${outlet.city}`
     : (hasCoords ? `${outlet.lat},${outlet.lng}` : "Vardayini Sweet Mart, Kalol, Gujarat");
 
-  // High-zoom street-level map view (z=16) with &ll and &t=m for precise Gujarat centering
+  // Pin the exact admin-configured GPS coordinates when available so text-search cannot jump elsewhere
   const mapIframeSrc = hasCoords
-    ? `https://maps.google.com/maps?q=${encodeURIComponent(placeQuery)}&ll=${outlet.lat},${outlet.lng}&z=16&t=m&output=embed`
+    ? `https://maps.google.com/maps?q=${outlet.lat},${outlet.lng}&z=16&t=m&output=embed`
     : `https://maps.google.com/maps?q=${encodeURIComponent(placeQuery)}&z=16&t=m&output=embed`;
 
   const handleLocateMe = () => {
@@ -431,9 +446,10 @@ export function OutletContactCard({ outlet }: OutletContactCardProps) {
     );
   };
 
+  const destinationParam = hasCoords ? `${outlet.lat},${outlet.lng}` : placeQuery;
   const directionsLink = userCoords
-    ? `https://www.google.com/maps/dir/?api=1&origin=${userCoords.lat},${userCoords.lng}&destination=${encodeURIComponent(placeQuery)}`
-    : (outlet.mapUrl || outlet.directionsUrl || `https://maps.google.com/maps?q=${encodeURIComponent(placeQuery)}`);
+    ? `https://www.google.com/maps/dir/?api=1&origin=${userCoords.lat},${userCoords.lng}&destination=${encodeURIComponent(destinationParam)}`
+    : (outlet.mapUrl || outlet.directionsUrl || `https://maps.google.com/maps?q=${encodeURIComponent(destinationParam)}`);
 
   return (
     <div className="rounded-2xl sm:rounded-3xl border border-[#dfb755]/30 bg-white p-3.5 sm:p-8 lg:p-10 shadow-2xl transition hover:shadow-2xl">

@@ -546,7 +546,7 @@ export function PaymentsTab() {
                   rows={3}
                   value={refundReason}
                   onChange={(e) => setRefundReason(e.target.value)}
-                  placeholder="e.g. 24-hr sweet exchange claim verified, perishable item replacement..."
+                  placeholder="e.g. 1-hr sweet exchange claim verified, perishable item replacement..."
                   className="w-full px-3 py-2 text-xs bg-slate-50 rounded-xl border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#071c54]/20"
                 />
               </div>

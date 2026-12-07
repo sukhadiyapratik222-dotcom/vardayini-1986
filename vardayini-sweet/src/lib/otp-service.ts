@@ -243,6 +243,8 @@ export async function sendOTP(
   const otpProof = createOtpProof(cleanPhone, otp, trigger, expiresAtMs);
 
   // 1. Save in SQLite Local Cache & Admin Logs
+  let sqlOtpId: number | bigint | undefined;
+  let sqlSmsId: number | bigint | undefined;
   try {
     const sqlite = getSqliteDb();
 
@@ -252,12 +254,13 @@ export async function sendOTP(
       WHERE phone = ? AND purpose = ? AND status = 'Pending'
     `).run(cleanPhone, trigger);
 
-    sqlite.prepare(`
+    const otpInsert = sqlite.prepare(`
       INSERT INTO otp_logs (phone, otp_code, purpose, gateway, status, created_at)
       VALUES (?, ?, ?, ?, 'Pending', datetime('now'))
     `).run(cleanPhone, otp, trigger, gatewayName);
+    sqlOtpId = otpInsert.lastInsertRowid;
 
-    sqlite.prepare(`
+    const smsInsert = sqlite.prepare(`
       INSERT INTO sms_logs (order_number, recipient_phone, recipient_name, message, sender_id, status, created_at)
       VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
     `).run(
@@ -268,14 +271,16 @@ export async function sendOTP(
       "VRDYNI",
       isSimulation ? "Delivered (Simulated)" : "Pending"
     );
+    sqlSmsId = smsInsert.lastInsertRowid;
   } catch (dbErr) {
     console.warn("[OTP Service] SQLite database logging notice:", dbErr);
   }
 
   // 2. Persist in MongoDB Atlas (Shared store across all Vercel serverless function lambdas)
+  let mongoOtpId: any = null;
   try {
     const { syncOtpToMongo } = await import("@/lib/mongodb");
-    await syncOtpToMongo({
+    mongoOtpId = await syncOtpToMongo({
       phone: cleanPhone,
       otpCode: otp,
       purpose: trigger,
@@ -306,6 +311,35 @@ export async function sendOTP(
   // Dispatch to Fast2SMS Quick Route
   const url = "https://www.fast2sms.com/dev/bulkV2";
 
+  const recordFast2SmsFailure = async () => {
+    try {
+      const sqlite = getSqliteDb();
+      if (sqlSmsId) {
+        sqlite.prepare("UPDATE sms_logs SET status = ? WHERE id = ?").run(
+          allowSimulation ? "Delivered (Simulated Fallback)" : "Failed",
+          sqlSmsId
+        );
+      }
+      if (sqlOtpId) {
+        if (allowSimulation) {
+          sqlite.prepare("UPDATE otp_logs SET gateway = 'Fast2SMS Quick (Dev Fallback)' WHERE id = ?").run(sqlOtpId);
+        } else {
+          sqlite.prepare("UPDATE otp_logs SET status = 'Failed' WHERE id = ?").run(sqlOtpId);
+        }
+      }
+    } catch {}
+
+    if (mongoOtpId) {
+      try {
+        const { updateOtpLogInMongo } = await import("@/lib/mongodb");
+        await updateOtpLogInMongo(
+          { _id: mongoOtpId },
+          allowSimulation ? { gateway: "Fast2SMS Quick (Dev Fallback)" } : { status: "Failed" }
+        );
+      } catch {}
+    }
+  };
+
   try {
     const response = await fetch(url, {
       method: "POST",
@@ -329,13 +363,10 @@ export async function sendOTP(
       console.log(`[Fast2SMS] Successfully dispatched OTP to ${cleanPhone} for ${trigger}`);
 
       try {
-        const sqlite = getSqliteDb();
-        sqlite.prepare(`
-          UPDATE sms_logs 
-          SET status = 'Delivered' 
-          WHERE recipient_phone = ? AND message LIKE ? 
-          ORDER BY id DESC LIMIT 1
-        `).run(cleanPhone, `%${otp}%`);
+        if (sqlSmsId) {
+          const sqlite = getSqliteDb();
+          sqlite.prepare("UPDATE sms_logs SET status = 'Delivered' WHERE id = ?").run(sqlSmsId);
+        }
       } catch {}
 
       return {
@@ -349,16 +380,7 @@ export async function sendOTP(
     } else {
       const errMsg = data?.message || "Failed to deliver SMS via Fast2SMS";
       console.error("[Fast2SMS Error]:", errMsg);
-
-      try {
-        const sqlite = getSqliteDb();
-        sqlite.prepare(`
-          UPDATE sms_logs 
-          SET status = 'Failed' 
-          WHERE recipient_phone = ? AND message LIKE ? 
-          ORDER BY id DESC LIMIT 1
-        `).run(cleanPhone, `%${otp}%`);
-      } catch {}
+      await recordFast2SmsFailure();
 
       if (allowSimulation) {
         console.warn(`[Fast2SMS Notice] ${errMsg}. Providing fallback test OTP in development mode for ${cleanPhone}.`);
@@ -381,6 +403,8 @@ export async function sendOTP(
     }
   } catch (networkError: any) {
     console.error("[Fast2SMS Network Error]:", networkError);
+    await recordFast2SmsFailure();
+
     if (allowSimulation) {
       console.warn("[Fast2SMS Fallback] Gateway network error, falling back to simulated OTP.");
       return {
@@ -517,6 +541,8 @@ export async function verifyOTP(
       try {
         const { updateOtpStatusInMongo } = await import("@/lib/mongodb");
         if (mongoRecord?._id) await updateOtpStatusInMongo({ _id: mongoRecord._id }, "Verified");
+        const sqlite = getSqliteDb();
+        if (sqlRecord?.id) sqlite.prepare("UPDATE otp_logs SET status = 'Verified' WHERE id = ?").run(sqlRecord.id);
       } catch {}
       otpVerificationLockout.recordSuccess(cleanPhone);
       return { success: true, message: "OTP verified successfully!" };

@@ -117,6 +117,8 @@ const SpecialItemsSchema = z.object({
   productIds: z.array(z.number()).optional(),
   linkText: z.string().optional(),
   linkUrl: z.string().optional(),
+  autoScroll: z.boolean().optional(),
+  autoScrollIntervalMs: z.number().min(1500).max(15000).optional(),
 }).passthrough();
 
 const FestivalHeroSchema = z.object({

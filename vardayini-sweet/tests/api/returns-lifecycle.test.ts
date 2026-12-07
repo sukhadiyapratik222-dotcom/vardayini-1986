@@ -14,7 +14,7 @@ import { orders, returnRequests, users } from "@/db/schema";
 import { ensureSeeded } from "@/db/seed";
 import { eq } from "drizzle-orm";
 
-describe("24-Hour Perishable Sweets Exchange & Return Policy Tests", () => {
+describe("1-Hour Perishable Sweets Exchange & Return Policy Tests", () => {
   let customer: any;
   let admin: any;
   let otherUser: any;
@@ -112,7 +112,7 @@ describe("24-Hour Perishable Sweets Exchange & Return Policy Tests", () => {
       expect(postData.error).toContain("Only delivered orders are eligible");
     });
 
-    it("rejects return if delivery timestamp exceeds strict 24-hour perishable window", async () => {
+    it("rejects return if delivery timestamp exceeds strict 1-hour perishable window", async () => {
       await loginAs(customer.id);
 
       const testOrderNumber = `VSM-RETURN-EXP-${Date.now()}`;
@@ -120,7 +120,7 @@ describe("24-Hour Perishable Sweets Exchange & Return Policy Tests", () => {
         orderNumber: testOrderNumber,
         userId: customer.id,
         status: "delivered",
-        deliveredAt: new Date(Date.now() - 30 * 3600 * 1000), // 30 hours ago (> 24 hours)
+        deliveredAt: new Date(Date.now() - 65 * 60 * 1000), // 65 minutes ago (> 1 hour)
         subtotal: 800,
         deliveryFee: 0,
         total: 800,
@@ -168,7 +168,7 @@ describe("24-Hour Perishable Sweets Exchange & Return Policy Tests", () => {
         orderNumber: testOrderNumber,
         userId: customer.id,
         status: "delivered",
-        deliveredAt: new Date(Date.now() - 2 * 3600 * 1000), // 2 hours ago (< 24 hours)
+        deliveredAt: new Date(Date.now() - 20 * 60 * 1000), // 20 minutes ago (< 1 hour)
         subtotal: 600,
         deliveryFee: 0,
         total: 600,
@@ -203,7 +203,7 @@ describe("24-Hour Perishable Sweets Exchange & Return Policy Tests", () => {
         orderNumber: testOrderNumber,
         userId: customer.id,
         status: "delivered",
-        deliveredAt: new Date(Date.now() - 1 * 3600 * 1000),
+        deliveredAt: new Date(Date.now() - 15 * 60 * 1000), // 15 minutes ago (< 1 hour)
         subtotal: 500,
         deliveryFee: 0,
         total: 500,
@@ -248,7 +248,7 @@ describe("24-Hour Perishable Sweets Exchange & Return Policy Tests", () => {
       expect(shortDescData.error).toContain("at least 10 characters");
     });
 
-    it("successfully creates return request within 24 hours with valid photo and reason", async () => {
+    it("successfully creates return request within 1 hour with valid photo and reason", async () => {
       await loginAs(customer.id);
 
       const testOrderNumber = `VSM-RETURN-SUCCESS-${Date.now()}`;
@@ -256,7 +256,7 @@ describe("24-Hour Perishable Sweets Exchange & Return Policy Tests", () => {
         orderNumber: testOrderNumber,
         userId: customer.id,
         status: "delivered",
-        deliveredAt: new Date(Date.now() - 3 * 3600 * 1000), // 3 hours ago
+        deliveredAt: new Date(Date.now() - 20 * 60 * 1000), // 20 minutes ago (< 1 hour)
         subtotal: 950,
         deliveryFee: 0,
         total: 950,
@@ -319,7 +319,7 @@ describe("24-Hour Perishable Sweets Exchange & Return Policy Tests", () => {
         orderNumber: testOrderNumber,
         userId: customer.id,
         status: "delivered",
-        deliveredAt: new Date(Date.now() - 4 * 3600 * 1000),
+        deliveredAt: new Date(Date.now() - 20 * 60 * 1000),
         subtotal: 1200,
         deliveryFee: 0,
         total: 1200,

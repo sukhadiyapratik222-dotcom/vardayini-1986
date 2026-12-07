@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/db";
 import { cmsPages } from "@/db/schema";
+import { ensureSeeded } from "@/db/seed";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  await ensureSeeded();
   const { slug } = await params;
   const rows = await db
     .select()
@@ -33,6 +35,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function CmsDetailPage({ params }: PageProps) {
+  await ensureSeeded();
   const { slug } = await params;
   const rows = await db
     .select()

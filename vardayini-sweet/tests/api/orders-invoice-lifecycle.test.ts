@@ -211,8 +211,8 @@ describe("Order Lifecycle & GST Invoice API Tests", () => {
     });
   });
 
-  describe("POST /api/orders/[orderNumber]/return (7-Day Policy)", () => {
-    it("accepts return/exchange request for delivered order within 24 hours (perishable sweets policy)", async () => {
+  describe("POST /api/orders/[orderNumber]/return (1-Hour Policy)", () => {
+    it("accepts return/exchange request for delivered order within 1 hour (perishable sweets policy)", async () => {
       await loginAs(customerA.id);
 
       const testOrderNumber = `VSM-TEST-DELIV-RECENT-${Date.now()}`;
@@ -220,7 +220,7 @@ describe("Order Lifecycle & GST Invoice API Tests", () => {
         orderNumber: testOrderNumber,
         userId: customerA.id,
         status: "delivered",
-        deliveredAt: new Date(Date.now() - 2 * 3600 * 1000), // 2 hours ago (within 24 hours)
+        deliveredAt: new Date(Date.now() - 20 * 60 * 1000), // 20 minutes ago (within 1 hour)
         subtotal: 600,
         deliveryFee: 0,
         total: 600,
@@ -250,7 +250,7 @@ describe("Order Lifecycle & GST Invoice API Tests", () => {
       expect(data.order.returnReason).toContain("Wrong Item Delivered");
     });
 
-    it("rejects return request if more than 24 hours have passed since delivery", async () => {
+    it("rejects return request if more than 1 hour has passed since delivery", async () => {
       await loginAs(customerA.id);
 
       const testOrderNumber = `VSM-TEST-DELIV-EXPIRED-${Date.now()}`;
@@ -258,7 +258,7 @@ describe("Order Lifecycle & GST Invoice API Tests", () => {
         orderNumber: testOrderNumber,
         userId: customerA.id,
         status: "delivered",
-        deliveredAt: new Date(Date.now() - 48 * 3600 * 1000), // 48 hours ago (> 24 hours)
+        deliveredAt: new Date(Date.now() - 65 * 60 * 1000), // 65 minutes ago (> 1 hour)
         subtotal: 600,
         deliveryFee: 0,
         total: 600,

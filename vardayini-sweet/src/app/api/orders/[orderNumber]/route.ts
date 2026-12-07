@@ -105,8 +105,8 @@ export async function GET(_request: Request, context: { params: Promise<{ orderN
     invoiceSummary = inv || null;
   } catch {}
 
-  // Calculate return and cancel eligibility (Perishable Sweets: 24-Hour SLA)
-  const RETURN_WINDOW_HOURS = 24;
+  // Calculate return and cancel eligibility (Perishable Sweets: 1-Hour SLA)
+  const RETURN_WINDOW_HOURS = 1;
   const RETURN_WINDOW_MS = RETURN_WINDOW_HOURS * 60 * 60 * 1000;
   const isDelivered = order.status === "delivered";
   const deliveryTime = order.deliveredAt
