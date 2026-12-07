@@ -10,12 +10,12 @@
  */
 
 export const DEV_STORE_URL = "http://127.0.0.1:9449";
-export const PROD_DEFAULT_STORE_URL = "https://vardayini-1986.vercel.app";
+export const PROD_DEFAULT_STORE_URL = "https://vardaynisweet.com";
 
 export const STORE_URL_CONFIG_ERROR =
   "Storefront URL is not configured. Set STORE_API_URL (server) and " +
   "NEXT_PUBLIC_STORE_API (browser) to the deployed storefront URL, " +
-  "for example https://vardayini-1986.vercel.app, then redeploy.";
+  "for example https://vardaynisweet.com, then redeploy.";
 
 function normalise(url: string): string {
   let u = url.trim().replace(/\/+$/, "");
@@ -98,7 +98,7 @@ export function storeUnreachableMessage(storeUrl: string): string {
   if (process.env.NODE_ENV === "production") {
     return (
       `Store service unavailable: could not reach ${storeUrl}. ` +
-      "Check that the storefront Vercel project is deployed and that " +
+      "Check that the storefront is deployed and that " +
       "STORE_API_URL points to its production URL."
     );
   }

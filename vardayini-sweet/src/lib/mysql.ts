@@ -30,18 +30,28 @@ function handleMysqlError(err: unknown) {
   }
 }
 
-// Optional MySQL pool (attempted when MySQL server is running)
-export const dbPool = mysql.createPool({
-  host: process.env.MYSQL_HOST || "127.0.0.1",
-  user: process.env.MYSQL_USER || "root",
-  password: process.env.MYSQL_PASSWORD ?? "",
-  database: process.env.MYSQL_DATABASE || "vardayini_sweets",
-  port: Number(process.env.MYSQL_PORT) || 3306,
-  waitForConnections: true,
-  connectionLimit: 5,
-  queueLimit: 0,
-  connectTimeout: 500,
-});
+const hasRemoteMysql = Boolean(process.env.MYSQL_URL || process.env.MYSQL_HOST);
+
+// Optional MySQL pool (supports MYSQL_URL or MYSQL_HOST/USER/PASSWORD/DATABASE)
+export const dbPool = process.env.MYSQL_URL
+  ? mysql.createPool({
+      uri: process.env.MYSQL_URL,
+      waitForConnections: true,
+      connectionLimit: 5,
+      queueLimit: 0,
+      connectTimeout: 10000,
+    })
+  : mysql.createPool({
+      host: process.env.MYSQL_HOST || "127.0.0.1",
+      user: process.env.MYSQL_USER || "root",
+      password: process.env.MYSQL_PASSWORD ?? "",
+      database: process.env.MYSQL_DATABASE || "u681452945_vardayini949",
+      port: Number(process.env.MYSQL_PORT) || 3306,
+      waitForConnections: true,
+      connectionLimit: 5,
+      queueLimit: 0,
+      connectTimeout: hasRemoteMysql ? 10000 : 500,
+    });
 
 /**
  * Ensures all required tables and missing columns exist in MySQL (if online)

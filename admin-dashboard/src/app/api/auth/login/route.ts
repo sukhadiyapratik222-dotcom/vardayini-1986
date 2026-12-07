@@ -51,8 +51,8 @@ function getLocalAdminFallback(email: string, password: string) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { DatabaseSync } = require("node:sqlite");
     const possiblePaths = [
-      path.resolve(process.cwd(), "ai-genrated/.data/vardayini_local.db"),
-      path.resolve(process.cwd(), "../ai-genrated/.data/vardayini_local.db"),
+      path.resolve(process.cwd(), "vardayini-sweet/.data/vardayini_local.db"),
+      path.resolve(process.cwd(), "../vardayini-sweet/.data/vardayini_local.db"),
       path.resolve(process.cwd(), ".data/vardayini_local.db"),
     ];
     for (const p of possiblePaths) {
@@ -64,12 +64,12 @@ function getLocalAdminFallback(email: string, password: string) {
           try {
             // eslint-disable-next-line @typescript-eslint/no-require-imports
             const req = eval("require");
-            bcrypt = req(path.resolve(process.cwd(), "ai-genrated/node_modules/bcryptjs"));
+            bcrypt = req(path.resolve(process.cwd(), "vardayini-sweet/node_modules/bcryptjs"));
           } catch {
             try {
               // eslint-disable-next-line @typescript-eslint/no-require-imports
               const req = eval("require");
-              bcrypt = req(path.resolve(process.cwd(), "../ai-genrated/node_modules/bcryptjs"));
+              bcrypt = req(path.resolve(process.cwd(), "../vardayini-sweet/node_modules/bcryptjs"));
             } catch { }
           }
           if (bcrypt && bcrypt.compareSync(password, row.password_hash)) {
