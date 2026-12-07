@@ -45,7 +45,7 @@ export const dbPool = process.env.MYSQL_URL
       host: process.env.MYSQL_HOST || "127.0.0.1",
       user: process.env.MYSQL_USER || "root",
       password: process.env.MYSQL_PASSWORD ?? "",
-      database: process.env.MYSQL_DATABASE || "u681452945_vardayini949",
+      database: process.env.MYSQL_DATABASE || "u681452945_vardayini9449",
       port: Number(process.env.MYSQL_PORT) || 3306,
       waitForConnections: true,
       connectionLimit: 5,
