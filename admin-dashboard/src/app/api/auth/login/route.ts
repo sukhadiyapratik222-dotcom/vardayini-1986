@@ -166,8 +166,8 @@ export async function POST(req: Request) {
     }
 
     if (!res.ok) {
-      // If storefront endpoint returned 404 or 5xx, try local admin fallback before failing
-      if (res.status === 404 || res.status >= 500) {
+      // If storefront returned 404 or 5xx in local dev, try local admin fallback
+      if (process.env.NODE_ENV !== "production" && (res.status === 404 || res.status >= 500)) {
         const localUser = getLocalAdminFallback(email, password);
         if (localUser) {
           const sessionToken = localUser.role === "super_admin"
@@ -176,7 +176,7 @@ export async function POST(req: Request) {
           const cookieStore = await cookies();
           cookieStore.set("vsm_admin_session", sessionToken, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
+            secure: false,
             sameSite: "strict",
             path: "/",
             maxAge: 60 * 60 * 24 * 7,

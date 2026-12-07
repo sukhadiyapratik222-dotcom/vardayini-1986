@@ -569,6 +569,9 @@ async function forwardRequest(req: NextRequest, ctx: RouteContext) {
   // Forward only the signed storefront session; proxy requests must not gain privileges.
   if (sessionToken) {
     headers.set("cookie", `vs_session=${sessionToken}`);
+    if (!sessionToken.startsWith("vsm_fallback_") && !sessionToken.startsWith("admin_session_")) {
+      headers.set("authorization", `Bearer ${sessionToken}`);
+    }
   }
 
   // Helper to handle local fallback operations
