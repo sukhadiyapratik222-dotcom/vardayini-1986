@@ -2,13 +2,14 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { cmsPages } from "@/db/schema";
-import { ensureSeeded } from "@/db/seed";
+import { ensureSeeded, ensureDefaultCmsPages } from "@/db/seed";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
     await ensureSeeded();
+    await ensureDefaultCmsPages();
     const pages = await db
       .select({
         id: cmsPages.id,

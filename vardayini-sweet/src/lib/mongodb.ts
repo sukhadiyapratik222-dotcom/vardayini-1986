@@ -546,6 +546,46 @@ export async function deleteStoreFromMongo(storeId: number) {
   }
 }
 
+export async function syncCmsPageToMongo(page: {
+  id?: number | null;
+  title: string;
+  slug: string;
+  content: string;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  isPublished: boolean;
+}) {
+  try {
+    const db = await getMongoDb();
+    if (!db) return;
+    await db.collection("cms_pages").updateOne(
+      { slug: page.slug },
+      {
+        $set: {
+          ...page,
+          updatedAt: new Date(),
+        },
+        $setOnInsert: {
+          createdAt: new Date(),
+        },
+      },
+      { upsert: true }
+    );
+  } catch (err) {
+    console.warn("[MongoDB] cms_pages sync notice:", err);
+  }
+}
+
+export async function deleteCmsPageFromMongo(slug: string) {
+  try {
+    const db = await getMongoDb();
+    if (!db) return;
+    await db.collection("cms_pages").deleteOne({ slug });
+  } catch (err) {
+    console.warn("[MongoDB] cms_pages delete notice:", err);
+  }
+}
+
 // ============================================================================
 // NOTIFICATIONS CRUD
 // ============================================================================

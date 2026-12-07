@@ -1364,6 +1364,28 @@ export async function hydrateFromMongoIfNeeded() {
           }
         }
 
+        // 8. CMS Pages
+        const cmsCount = (sqlite.prepare("SELECT count(*) as count FROM cms_pages").get() as any)?.count || 0;
+        if (cmsCount === 0) {
+          const mongoPages = await mongo.collection("cms_pages").find().toArray();
+          for (const pg of mongoPages) {
+            try {
+              sqlite.prepare(`
+                INSERT OR IGNORE INTO cms_pages (id, title, slug, content, meta_title, meta_description, is_published)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+              `).run(
+                pg.id || null,
+                pg.title || "",
+                pg.slug || "",
+                pg.content || "",
+                pg.metaTitle || null,
+                pg.metaDescription || null,
+                pg.isPublished !== false ? 1 : 0
+              );
+            } catch {}
+          }
+        }
+
         globalForDb.__isHydrated = true;
       } catch (err) {
         console.warn("[MongoDB Hydration Notice]", err);

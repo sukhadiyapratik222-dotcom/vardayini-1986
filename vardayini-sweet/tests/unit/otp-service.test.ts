@@ -273,7 +273,7 @@ describe("Fast2SMS OTP Service - Vardayini Sweet Mart", () => {
             { $set: { createdAt: pastDate, expiresAt: new Date(Date.now() - 1000) } }
           );
         }
-      } catch {}
+      } catch { }
 
       const verifyRes = await verifyOTP(testPhone, generatedOtp, "register");
       expect(verifyRes.success).toBe(false);

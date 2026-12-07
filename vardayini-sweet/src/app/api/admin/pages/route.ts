@@ -2,7 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { cmsPages } from "@/db/schema";
-import { ensureSeeded } from "@/db/seed";
+import { ensureSeeded, ensureDefaultCmsPages } from "@/db/seed";
 import { requireAdmin, logActivity } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +14,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(req: Request) {
   await ensureSeeded();
+  await ensureDefaultCmsPages();
   const auth = await requireAdmin(req, "pages:view");
   if (auth.error) return auth.error;
 
@@ -76,6 +77,19 @@ export async function POST(req: Request) {
       isPublished: Boolean(isPublished),
       authorId: auth.user.id,
     });
+
+    try {
+      const { syncCmsPageToMongo } = await import("@/lib/mongodb");
+      await syncCmsPageToMongo({
+        id: result.insertId,
+        title: title.trim(),
+        slug: cleanSlug,
+        content: content || "",
+        metaTitle: metaTitle?.trim() || null,
+        metaDescription: metaDescription?.trim() || null,
+        isPublished: Boolean(isPublished),
+      });
+    } catch {}
 
     await logActivity({
       userId: auth.user.id,
@@ -145,6 +159,14 @@ export async function PUT(req: Request) {
 
     await db.update(cmsPages).set(updateFields).where(eq(cmsPages.id, pageId));
 
+    try {
+      const [updated] = await db.select().from(cmsPages).where(eq(cmsPages.id, pageId)).limit(1);
+      if (updated) {
+        const { syncCmsPageToMongo } = await import("@/lib/mongodb");
+        await syncCmsPageToMongo(updated);
+      }
+    } catch {}
+
     await logActivity({
       userId: auth.user.id,
       userName: auth.user.name,
@@ -189,6 +211,11 @@ export async function DELETE(req: Request) {
     }
 
     await db.delete(cmsPages).where(eq(cmsPages.id, id));
+
+    try {
+      const { deleteCmsPageFromMongo } = await import("@/lib/mongodb");
+      await deleteCmsPageFromMongo(target.slug);
+    } catch {}
 
     await logActivity({
       userId: auth.user.id,

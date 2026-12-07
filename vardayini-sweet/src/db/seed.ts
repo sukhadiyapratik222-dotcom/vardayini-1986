@@ -103,6 +103,90 @@ const DEFAULT_COUPONS = [
   },
 ];
 
+export const DEFAULT_CMS_PAGES = [
+  {
+    title: "About Vardayini Sweet Mart",
+    slug: "about-us",
+    content:
+      "Founded in 1976 in Kalol, Gujarat, Vardayini Sweet Mart has been handcrafting traditional mithai, crunchy Gujarati farsan, and festival celebration hampers with 100% Shuddh Desi Ghee for three generations.",
+    metaTitle: "About Us | Vardayini Sweet Mart Kalol",
+    metaDescription: "Learn about Vardayini Sweet Mart's legacy of royal sweets and farsan since 1976.",
+    isPublished: true,
+  },
+  {
+    title: "Quality & Purity Assurance",
+    slug: "quality-assurance",
+    content:
+      "Every batch of Kaju Katli, Mathura Penda, and Ghee Mohanthal is crafted using certified Gir cow milk ghee, premium organic dry fruits, and zero artificial preservatives.",
+    metaTitle: "Quality & Purity Assurance | Vardayini Sweets",
+    metaDescription: "100% Shuddh Desi Ghee, zero adulteration, master karigar craftsmanship.",
+    isPublished: true,
+  },
+  {
+    title: "Terms & Conditions",
+    slug: "terms",
+    content:
+      "<p>All orders placed through Vardayini Sweet Mart online are processed for same-day delivery in Kalol and express courier across Gujarat. Sweets and perishable farsan are prepared fresh on the order date using 100% Shuddh Desi Ghee.</p><p>All prices are quoted in INR inclusive of applicable GST. Free delivery applies on orders above ₹799.</p>",
+    metaTitle: "Terms & Conditions | Vardayini Sweet Mart",
+    metaDescription: "Standard ordering terms and conditions.",
+    isPublished: true,
+  },
+  {
+    title: "Privacy Policy",
+    slug: "privacy-policy",
+    content:
+      "<p>We respect your privacy. Customer contact details, delivery addresses, and payment information are strictly encrypted and never sold, leased, or shared with third parties.</p><p>Information collected is used solely for order fulfillment, dispatch updates, and customer support.</p>",
+    metaTitle: "Privacy Policy | Vardayini Sweet Mart",
+    metaDescription: "Privacy and data protection policy.",
+    isPublished: true,
+  },
+  {
+    title: "Shipping & Delivery Policy",
+    slug: "shipping-policy",
+    content:
+      "<p>We offer Free Delivery across Gujarat on all orders above ₹799 (orders below ₹799 incur a ₹49 standard delivery fee). Orders placed before 1:00 PM are dispatched the same morning directly from our Kalol counter.</p><p>All mithai and farsan are packed in food-grade, tamper-evident boxes to preserve freshness and crisp texture.</p>",
+    metaTitle: "Shipping & Delivery Policy | Vardayini Sweet Mart",
+    metaDescription: "Same-day dispatch, free delivery threshold, and fresh packaging policy.",
+    isPublished: true,
+  },
+  {
+    title: "Cancellation Policy",
+    slug: "cancellation-policy",
+    content:
+      "<p>Orders can be cancelled from your Order Tracking page or by contacting WhatsApp support (+91 88661 69447) while in Confirmed or Preparing status before the box is sealed and dispatched.</p><p>Because sweets and farsan are freshly prepared perishable food items, cancellations cannot be accepted once the parcel has been dispatched or picked up.</p>",
+    metaTitle: "Cancellation Policy | Vardayini Sweet Mart",
+    metaDescription: "Order cancellation rules for freshly prepared sweets and pickup orders.",
+    isPublished: true,
+  },
+  {
+    title: "1-Hour Returns & Exchange Policy",
+    slug: "returns-policy",
+    content:
+      "<p>Perishable sweets and savouries are eligible for exchange or refund only for wrong items, damaged packaging/broken tamper seal, spoiled product, or missing items reported within <strong>1 hour of delivery</strong> with order number and clear photo proof.</p><p>After 1 hour of delivery, products cannot be returned or exchanged.</p>",
+    metaTitle: "1-Hour Returns & Exchange Policy | Vardayini Sweet Mart",
+    metaDescription: "1-hour perishable sweets return and exchange guidelines.",
+    isPublished: true,
+  },
+  {
+    title: "Refund Policy",
+    slug: "refund-policy",
+    content:
+      "<p>Prepaid orders cancelled before dispatch or approved return claims receive a 100% refund back to the original UPI, card, or bank account within 2–7 business days. Cash on Delivery orders cancelled before dispatch incur zero penalty.</p>",
+    metaTitle: "Refund Policy | Vardayini Sweet Mart",
+    metaDescription: "Refund eligibility and processing timelines.",
+    isPublished: true,
+  },
+];
+
+export async function ensureDefaultCmsPages() {
+  const existingPages = await db.select({ slug: cmsPages.slug }).from(cmsPages);
+  const existingSlugs = new Set(existingPages.map((p) => p.slug.toLowerCase()));
+  const missingPages = DEFAULT_CMS_PAGES.filter((p) => !existingSlugs.has(p.slug));
+  if (missingPages.length > 0) {
+    await db.insert(cmsPages).values(missingPages);
+  }
+}
+
 /**
  * Inserts any missing default coupon codes without touching existing ones.
  * Safe to run on every boot, including databases that were seeded earlier.
@@ -1317,87 +1401,8 @@ async function seedInternal() {
       }
 
       // 4. Default CMS pages & store policies (insert only missing slugs; never overwrite admin edits)
-      const DEFAULT_CMS_PAGES = [
-        {
-          title: "About Vardayini Sweet Mart",
-          slug: "about-us",
-          content:
-            "Founded in 1976 in Kalol, Gujarat, Vardayini Sweet Mart has been handcrafting traditional mithai, crunchy Gujarati farsan, and festival celebration hampers with 100% Shuddh Desi Ghee for three generations.",
-          metaTitle: "About Us | Vardayini Sweet Mart Kalol",
-          metaDescription: "Learn about Vardayini Sweet Mart's legacy of royal sweets and farsan since 1976.",
-          isPublished: true,
-        },
-        {
-          title: "Quality & Purity Assurance",
-          slug: "quality-assurance",
-          content:
-            "Every batch of Kaju Katli, Mathura Penda, and Ghee Mohanthal is crafted using certified Gir cow milk ghee, premium organic dry fruits, and zero artificial preservatives.",
-          metaTitle: "Quality & Purity Assurance | Vardayini Sweets",
-          metaDescription: "100% Shuddh Desi Ghee, zero adulteration, master karigar craftsmanship.",
-          isPublished: true,
-        },
-        {
-          title: "Terms & Conditions",
-          slug: "terms",
-          content:
-            "<p>All orders placed through Vardayini Sweet Mart online are processed for same-day delivery in Kalol and express courier across Gujarat. Sweets and perishable farsan are prepared fresh on the order date using 100% Shuddh Desi Ghee.</p><p>All prices are quoted in INR inclusive of applicable GST. Free delivery applies on orders above ₹799.</p>",
-          metaTitle: "Terms & Conditions | Vardayini Sweet Mart",
-          metaDescription: "Standard ordering terms and conditions.",
-          isPublished: true,
-        },
-        {
-          title: "Privacy Policy",
-          slug: "privacy-policy",
-          content:
-            "<p>We respect your privacy. Customer contact details, delivery addresses, and payment information are strictly encrypted and never sold, leased, or shared with third parties.</p><p>Information collected is used solely for order fulfillment, dispatch updates, and customer support.</p>",
-          metaTitle: "Privacy Policy | Vardayini Sweet Mart",
-          metaDescription: "Privacy and data protection policy.",
-          isPublished: true,
-        },
-        {
-          title: "Shipping & Delivery Policy",
-          slug: "shipping-policy",
-          content:
-            "<p>We offer Free Delivery across Gujarat on all orders above ₹799 (orders below ₹799 incur a ₹49 standard delivery fee). Orders placed before 1:00 PM are dispatched the same morning directly from our Kalol counter.</p><p>All mithai and farsan are packed in food-grade, tamper-evident boxes to preserve freshness and crisp texture.</p>",
-          metaTitle: "Shipping & Delivery Policy | Vardayini Sweet Mart",
-          metaDescription: "Same-day dispatch, free delivery threshold, and fresh packaging policy.",
-          isPublished: true,
-        },
-        {
-          title: "Cancellation Policy",
-          slug: "cancellation-policy",
-          content:
-            "<p>Orders can be cancelled from your Order Tracking page or by contacting WhatsApp support (+91 88661 69447) while in Confirmed or Preparing status before the box is sealed and dispatched.</p><p>Because sweets and farsan are freshly prepared perishable food items, cancellations cannot be accepted once the parcel has been dispatched or picked up.</p>",
-          metaTitle: "Cancellation Policy | Vardayini Sweet Mart",
-          metaDescription: "Order cancellation rules for freshly prepared sweets and pickup orders.",
-          isPublished: true,
-        },
-        {
-          title: "1-Hour Returns & Exchange Policy",
-          slug: "returns-policy",
-          content:
-            "<p>Perishable sweets and savouries are eligible for exchange or refund only for wrong items, damaged packaging/broken tamper seal, spoiled product, or missing items reported within <strong>1 hour of delivery</strong> with order number and clear photo proof.</p><p>After 1 hour of delivery, products cannot be returned or exchanged.</p>",
-          metaTitle: "1-Hour Returns & Exchange Policy | Vardayini Sweet Mart",
-          metaDescription: "1-hour perishable sweets return and exchange guidelines.",
-          isPublished: true,
-        },
-        {
-          title: "Refund Policy",
-          slug: "refund-policy",
-          content:
-            "<p>Prepaid orders cancelled before dispatch or approved return claims receive a 100% refund back to the original UPI, card, or bank account within 2–7 business days. Cash on Delivery orders cancelled before dispatch incur zero penalty.</p>",
-          metaTitle: "Refund Policy | Vardayini Sweet Mart",
-          metaDescription: "Refund eligibility and processing timelines.",
-          isPublished: true,
-        },
-      ];
-
+      await ensureDefaultCmsPages();
       const existingPages = await db.select({ slug: cmsPages.slug }).from(cmsPages);
-      const existingSlugs = new Set(existingPages.map((p) => p.slug.toLowerCase()));
-      const missingPages = DEFAULT_CMS_PAGES.filter((p) => !existingSlugs.has(p.slug));
-      if (missingPages.length > 0) {
-        await db.insert(cmsPages).values(missingPages);
-      }
       if (existingPages.length > 0) {
         // Ensure any legacy references to Vadodara in CMS pages are updated to Kalol
         try {
