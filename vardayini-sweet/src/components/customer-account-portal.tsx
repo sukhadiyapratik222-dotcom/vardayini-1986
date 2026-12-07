@@ -394,16 +394,16 @@ export function CustomerAccountPortal({
   const recentOrders = orders.slice(0, 3);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* 1. ROYAL PATRON EXECUTIVE DECK (CLASSIC, ANIMATED LUXURY HEADER) */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#08163f] via-[#160d35] to-[#3a0818] text-white p-6 sm:p-8 shadow-2xl border border-[#dfb755]/30">
+      <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#08163f] via-[#160d35] to-[#3a0818] text-white p-4 sm:p-8 shadow-2xl border border-[#dfb755]/30">
         {/* Ambient Halwai Saffron & Gold Radial Flare */}
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#dfb755]/20 via-[#b89130]/10 to-transparent pointer-events-none" />
         <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-[#6b1d1d]/30 via-transparent to-transparent pointer-events-none" />
 
-        <div className="relative space-y-6">
+        <div className="relative space-y-4 sm:space-y-6">
           {/* Top Row: Patron Avatar, Heritage Info & Quick Action Buttons */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-white/10">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-6 pb-4 sm:pb-6 border-b border-white/10">
             {/* Patron Profile & Credentials */}
             <div className="flex items-center gap-4 sm:gap-6 min-w-0">
               <div className="relative shrink-0 group">
@@ -498,21 +498,21 @@ export function CustomerAccountPortal({
 
           {/* Bottom Row: 4 Interactive Glassmorphism Animated Metric Tiles (Featured on Profile Overview) */}
           {activeTab === "overview" && (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 pt-1">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4 pt-1">
               {/* Tile 1: Completed Orders */}
               <button
                 type="button"
                 onClick={() => switchTab("orders")}
-                className="p-4 rounded-2xl border text-left transition-all duration-300 cursor-pointer group hover:-translate-y-1 bg-white/10 hover:bg-white/15 border-white/10 hover:border-[#dfb755]/50"
+                className="p-3 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all duration-300 cursor-pointer group hover:-translate-y-1 bg-white/10 hover:bg-white/15 border-white/10 hover:border-[#dfb755]/50"
               >
-                <div className="flex items-center justify-between text-white/70 group-hover:text-amber-300 transition-colors">
-                  <span className="text-[10px] uppercase font-bold tracking-wider">Completed Orders</span>
-                  <span className="text-xs transition-transform duration-200 group-hover:translate-x-1">📦 →</span>
+                <div className="flex items-center justify-between gap-1 text-white/70 group-hover:text-amber-300 transition-colors">
+                  <span className="text-[10px] uppercase font-bold tracking-wider truncate">Orders</span>
+                  <span className="text-xs shrink-0">📦 <span className="hidden sm:inline">→</span></span>
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold font-mono text-white mt-1.5">
+                <div className="text-xl sm:text-3xl font-extrabold font-mono text-white mt-1">
                   {user.stats.completedOrders}
                 </div>
-                <div className="flex items-center justify-between mt-1 text-[11px] text-white/60">
+                <div className="hidden sm:flex items-center justify-between mt-1 text-[11px] text-white/60">
                   <span>{user.stats.totalOrders} lifetime orders</span>
                   <span className="text-[10px] font-bold text-amber-300 opacity-0 group-hover:opacity-100 transition-opacity">Track</span>
                 </div>
@@ -522,16 +522,16 @@ export function CustomerAccountPortal({
               <button
                 type="button"
                 onClick={() => switchTab("rewards")}
-                className="p-4 rounded-2xl border text-left transition-all duration-300 cursor-pointer group hover:-translate-y-1 bg-white/10 hover:bg-white/15 border-white/10 hover:border-[#dfb755]/50"
+                className="p-3 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all duration-300 cursor-pointer group hover:-translate-y-1 bg-white/10 hover:bg-white/15 border-white/10 hover:border-[#dfb755]/50"
               >
-                <div className="flex items-center justify-between text-white/70 group-hover:text-amber-300 transition-colors">
-                  <span className="text-[10px] uppercase font-bold tracking-wider">Sweet Rewards</span>
-                  <span className="text-xs transition-transform duration-200 group-hover:translate-x-1">👑 →</span>
+                <div className="flex items-center justify-between gap-1 text-white/70 group-hover:text-amber-300 transition-colors">
+                  <span className="text-[10px] uppercase font-bold tracking-wider truncate">Rewards</span>
+                  <span className="text-xs shrink-0">👑 <span className="hidden sm:inline">→</span></span>
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold font-mono text-amber-300 mt-1.5">
-                  {user.rewards.points} <span className="text-xs font-normal text-white/70">pts</span>
+                <div className="text-xl sm:text-3xl font-extrabold font-mono text-amber-300 mt-1">
+                  {user.rewards.points} <span className="text-[11px] sm:text-xs font-normal text-white/70">pts</span>
                 </div>
-                <div className="flex items-center justify-between mt-1 text-[11px] text-white/60">
+                <div className="hidden sm:flex items-center justify-between mt-1 text-[11px] text-white/60">
                   <span>Worth ₹{user.rewards.rupeeValue} discount</span>
                   {user.rewards.nextTier && (
                     <span className="text-[10px] font-bold text-amber-300 font-mono">
@@ -545,16 +545,16 @@ export function CustomerAccountPortal({
               <button
                 type="button"
                 onClick={() => switchTab("addresses")}
-                className="p-4 rounded-2xl border text-left transition-all duration-300 cursor-pointer group hover:-translate-y-1 bg-white/10 hover:bg-white/15 border-white/10 hover:border-[#dfb755]/50"
+                className="p-3 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all duration-300 cursor-pointer group hover:-translate-y-1 bg-white/10 hover:bg-white/15 border-white/10 hover:border-[#dfb755]/50"
               >
-                <div className="flex items-center justify-between text-white/70 group-hover:text-emerald-300 transition-colors">
-                  <span className="text-[10px] uppercase font-bold tracking-wider">Saved Addresses</span>
-                  <span className="text-xs transition-transform duration-200 group-hover:translate-x-1">📍 →</span>
+                <div className="flex items-center justify-between gap-1 text-white/70 group-hover:text-emerald-300 transition-colors">
+                  <span className="text-[10px] uppercase font-bold tracking-wider truncate">Addresses</span>
+                  <span className="text-xs shrink-0">📍 <span className="hidden sm:inline">→</span></span>
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-300 mt-1.5">
+                <div className="text-xl sm:text-3xl font-extrabold font-mono text-emerald-300 mt-1">
                   {user.stats.savedAddressesCount}
                 </div>
-                <div className="flex items-center justify-between mt-1 text-[11px] text-white/60">
+                <div className="hidden sm:flex items-center justify-between mt-1 text-[11px] text-white/60">
                   <span>Verified delivery hubs</span>
                   <span className="text-[10px] font-bold text-emerald-300 opacity-0 group-hover:opacity-100 transition-opacity">Book</span>
                 </div>
@@ -564,22 +564,22 @@ export function CustomerAccountPortal({
               <button
                 type="button"
                 onClick={() => switchTab("orders")}
-                className={`p-4 rounded-2xl border text-left transition-all duration-300 cursor-pointer group hover:-translate-y-1 ${
+                className={`p-3 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all duration-300 cursor-pointer group hover:-translate-y-1 ${
                   user.stats.activeReturnsCount > 0
                     ? "bg-rose-500/20 border-rose-400"
                     : "bg-white/10 hover:bg-white/15 border-white/10 hover:border-[#dfb755]/50"
                 }`}
               >
-                <div className="flex items-center justify-between text-white/70 group-hover:text-rose-300 transition-colors">
-                  <span className="text-[10px] uppercase font-bold tracking-wider">Active Returns</span>
-                  <span className="text-xs transition-transform duration-200 group-hover:translate-x-1">🛡️ →</span>
+                <div className="flex items-center justify-between gap-1 text-white/70 group-hover:text-rose-300 transition-colors">
+                  <span className="text-[10px] uppercase font-bold tracking-wider truncate">Returns</span>
+                  <span className="text-xs shrink-0">🛡️ <span className="hidden sm:inline">→</span></span>
                 </div>
-                <div className={`text-2xl sm:text-3xl font-extrabold font-mono mt-1.5 ${
+                <div className={`text-xl sm:text-3xl font-extrabold font-mono mt-1 ${
                   user.stats.activeReturnsCount > 0 ? "text-rose-300" : "text-white"
                 }`}>
                   {user.stats.activeReturnsCount}
                 </div>
-                <div className="flex items-center justify-between mt-1 text-[11px] text-white/60">
+                <div className="hidden sm:flex items-center justify-between mt-1 text-[11px] text-white/60">
                   <span>24-hr Bhatti SLA</span>
                   <span className="text-[10px] font-bold text-amber-300">100% Fresh</span>
                 </div>
@@ -592,9 +592,9 @@ export function CustomerAccountPortal({
       {/* 2. FLOATING ANIMATED PILL NAVIGATION TABS */}
       <nav
         aria-label="Account Navigation"
-        className="sticky top-16 z-20 bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-2xl p-2 shadow-sm"
+        className="sticky top-16 z-20 bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-2xl p-1.5 sm:p-2 shadow-sm"
       >
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 sm:gap-2 sm:overflow-x-auto no-scrollbar">
           {TABS.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -602,7 +602,7 @@ export function CustomerAccountPortal({
                 key={tab.id}
                 type="button"
                 onClick={() => switchTab(tab.id)}
-                className={`relative shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer select-none ${
+                className={`relative shrink-0 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all duration-200 cursor-pointer select-none ${
                   isActive
                     ? "bg-[#0b2f8a] text-white shadow-md font-extrabold scale-[1.02]"
                     : "text-slate-600 hover:text-[#0b2f8a] hover:bg-slate-100"

@@ -118,12 +118,12 @@ export function SiteFooter({ initialConfig }: SiteFooterProps = {}) {
   const footerBg = currentTheme === "warm-cream" ? "bg-[#140638]" : "bg-[#071c54]";
 
   return (
-    <footer className={`mt-14 sm:mt-20 border-t border-[#dfb755]/25 ${footerBg} text-white`}>
-      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-8 sm:pb-12 space-y-8 sm:space-y-12">
+    <footer className={`mt-10 sm:mt-20 border-t border-[#dfb755]/25 ${footerBg} text-white`}>
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 pt-6 sm:pt-16 pb-6 sm:pb-12 space-y-5 sm:space-y-12">
         {/* Top Tier: Brand Story & Visit Our Stores */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pb-8 sm:pb-10 border-b border-white/10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 pb-5 sm:pb-10 border-b border-white/10">
           {/* Brand Column */}
-          <div className="lg:col-span-7 space-y-4">
+          <div className="lg:col-span-7 space-y-2.5 sm:space-y-4">
             <div className="flex items-center gap-3">
               {uiConfig?.logo?.type === "image" && uiConfig?.logo?.imageUrl ? (
                 <div className="relative h-12 w-12 rounded-full overflow-hidden border border-[#dfb755]/70 shadow-md shrink-0 bg-white">
@@ -232,81 +232,36 @@ export function SiteFooter({ initialConfig }: SiteFooterProps = {}) {
 
         {/* Explore Categories Menu */}
         <div>
-          {/* Mobile & Small Screens (< md): Balanced 2-Column Vertical Stacks (Zero Blank Gap!) */}
-          <div className="grid grid-cols-2 gap-x-6 sm:gap-x-8 gap-y-8 md:hidden">
-            {/* Left Column: Sweets + Bakery */}
-            <div className="space-y-8">
-              <div>
-                <h3 className="font-bold text-base text-white">Sweets</h3>
-                <div className="h-[2px] w-8 bg-[#dfb755] mt-1.5 mb-3 rounded-full" />
-                <ul className="space-y-2 text-xs sm:text-sm text-slate-300">
-                  {sweetsMenu.map((item) => (
+          {/* Mobile (< md): Compact Collapsible Accordions */}
+          <div className="space-y-2 md:hidden">
+            {[
+              { title: "Sweets", items: sweetsMenu },
+              { title: "Namkeen", items: namkeenMenu },
+              { title: "Bakery & Snacks", items: bakeryMenu },
+              { title: "Policies", items: policiesMenu },
+            ].map((section) => (
+              <details
+                key={section.title}
+                className="group rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5"
+              >
+                <summary className="flex items-center justify-between cursor-pointer list-none font-bold text-sm text-white">
+                  <span>{section.title}</span>
+                  <span className="text-xs text-[#dfb755] transition-transform group-open:rotate-180">▾</span>
+                </summary>
+                <ul className="mt-2.5 pt-2 border-t border-white/10 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-slate-300">
+                  {section.items.map((item) => (
                     <li key={item.label}>
                       <Link
                         href={item.href}
-                        className="hover:text-white hover:translate-x-0.5 inline-block transition-all duration-150"
+                        className="hover:text-white inline-block py-0.5 transition-colors"
                       >
                         {item.label}
                       </Link>
                     </li>
                   ))}
                 </ul>
-              </div>
-
-              <div>
-                <h3 className="font-bold text-base text-white">Bakery &amp; Snacks</h3>
-                <div className="h-[2px] w-8 bg-[#dfb755] mt-1.5 mb-3 rounded-full" />
-                <ul className="space-y-2 text-xs sm:text-sm text-slate-300">
-                  {bakeryMenu.map((item) => (
-                    <li key={item.label}>
-                      <Link
-                        href={item.href}
-                        className="hover:text-white hover:translate-x-0.5 inline-block transition-all duration-150"
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            {/* Right Column: Namkeen + Policies */}
-            <div className="space-y-8">
-              <div>
-                <h3 className="font-bold text-base text-white">Namkeen</h3>
-                <div className="h-[2px] w-8 bg-[#dfb755] mt-1.5 mb-3 rounded-full" />
-                <ul className="space-y-2 text-xs sm:text-sm text-slate-300">
-                  {namkeenMenu.map((item) => (
-                    <li key={item.label}>
-                      <Link
-                        href={item.href}
-                        className="hover:text-white hover:translate-x-0.5 inline-block transition-all duration-150"
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div>
-                <h3 className="font-bold text-base text-white">Policies</h3>
-                <div className="h-[2px] w-8 bg-[#dfb755] mt-1.5 mb-3 rounded-full" />
-                <ul className="space-y-2 text-xs sm:text-sm text-slate-300">
-                  {policiesMenu.map((item) => (
-                    <li key={item.label}>
-                      <Link
-                        href={item.href}
-                        className="hover:text-white hover:translate-x-0.5 inline-block transition-all duration-150"
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+              </details>
+            ))}
           </div>
 
           {/* Desktop Layout (>= md): 4 Equal Side-by-Side Columns */}

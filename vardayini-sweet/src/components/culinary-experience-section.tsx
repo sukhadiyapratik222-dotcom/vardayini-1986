@@ -230,7 +230,7 @@ export function CulinaryExperienceSection() {
         </div>
 
         {/* 4 Pillars Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8 pt-6 sm:pt-12">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-8 pt-6 sm:pt-12">
           {CULINARY_PILLARS.map((pillar, index) => {
             const IconComponent = pillar.icon;
             return (

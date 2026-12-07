@@ -313,12 +313,12 @@ export function WeeklySloganSection({
     <section
       ref={sectionRef}
       aria-label="Weekly Slogan & Sweet of the Week"
-      className="py-10 sm:py-16 bg-[#faf6ee] border-y border-[#3b1e54]/10 select-none relative overflow-hidden"
+      className="py-6 sm:py-16 bg-[#faf6ee] border-y border-[#3b1e54]/10 select-none relative overflow-hidden"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
         {/* Main Glassmorphic Slogan Container */}
         <div
-          className="relative overflow-hidden rounded-3xl p-6 sm:p-10 lg:p-12 shadow-2xl transition-all duration-500 border border-white/25"
+          className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-10 lg:p-12 shadow-2xl transition-all duration-500 border border-white/25"
           style={{
             background: `linear-gradient(135deg, rgba(20, 6, 56, 0.94) 0%, rgba(59, 30, 84, 0.90) 50%, rgba(20, 6, 56, 0.96) 100%)`,
             backdropFilter: "blur(16px)",
@@ -340,19 +340,19 @@ export function WeeklySloganSection({
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#dfb755_0.8px,transparent_0.8px)] [background-size:20px_20px] opacity-10" />
 
           {/* Top Bar: Label, Date Range & Language Switcher */}
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8 border-b border-white/10 pb-4">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[#dfb755] text-[11px] font-extrabold uppercase tracking-widest border border-[#dfb755]/30 shadow-xs backdrop-blur-md">
+          <div className="relative z-10 flex flex-nowrap items-center justify-between gap-2 mb-4 sm:mb-8 border-b border-white/10 pb-3 sm:pb-4">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-white/15 text-[#dfb755] text-[9.5px] sm:text-[11px] font-extrabold uppercase tracking-wider sm:tracking-widest border border-[#dfb755]/30 shadow-xs backdrop-blur-md whitespace-nowrap shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#dfb755] animate-ping" />
                 SLOGAN OF THE WEEK
               </span>
-              <span className="text-white/60 text-xs font-medium">
+              <span className="text-white/65 text-[10px] sm:text-xs font-medium truncate">
                 {data.weekLabel}
               </span>
             </div>
 
             {/* Language Switcher Tabs (English / Hindi / Gujarati) */}
-            <div className="flex items-center gap-1.5 bg-black/30 p-1 rounded-full border border-white/10 text-xs">
+            <div className="flex items-center gap-1 bg-black/30 p-0.5 sm:p-1 rounded-full border border-white/10 text-[10px] sm:text-xs shrink-0">
               <button
                 type="button"
                 onClick={() => setActiveLang("en")}
@@ -394,13 +394,13 @@ export function WeeklySloganSection({
           </div>
 
           {/* Two-Column Grid: Left Content + Right Floating Sweet Card */}
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-center">
             
             {/* Left 7 Columns: Weekly Slogan, Subtitle, Story, Badges & CTA */}
             <div className="lg:col-span-7 flex flex-col justify-center">
               
               {/* Grand Serif Weekly Slogan with Radiant Gold Highlights */}
-              <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold tracking-tight text-white leading-tight mb-4 drop-shadow-md">
+              <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold tracking-tight text-white leading-tight mb-2.5 sm:mb-4 drop-shadow-md">
                 {segments.map((seg, idx) =>
                   seg.isHighlight ? (
                     <span
@@ -420,26 +420,26 @@ export function WeeklySloganSection({
 
               {/* Sub-slogan / Supporting Line */}
               {displaySubText && (
-                <p className="text-white/85 text-sm sm:text-base lg:text-lg leading-relaxed mb-4 max-w-xl font-medium">
+                <p className="text-white/85 text-xs sm:text-base lg:text-lg leading-relaxed mb-3 sm:mb-4 max-w-xl font-medium">
                   {displaySubText}
                 </p>
               )}
 
               {/* Sweet Story Line */}
               {data.storyLine && (
-                <div className="flex items-start gap-2.5 text-xs sm:text-sm text-white/70 italic mb-5 max-w-lg bg-white/5 p-3 rounded-2xl border border-white/10 backdrop-blur-sm">
-                  <span className="text-[#dfb755] text-base leading-none">✦</span>
+                <div className="flex items-start gap-2 text-xs sm:text-sm text-white/75 italic mb-3.5 sm:mb-5 max-w-lg bg-white/5 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl border border-white/10 backdrop-blur-sm">
+                  <span className="text-[#dfb755] text-sm sm:text-base leading-none">✦</span>
                   <span>{data.storyLine}</span>
                 </div>
               )}
 
               {/* "Why We Love It" Badges List */}
               {data.badges && data.badges.length > 0 && (
-                <div className="flex flex-wrap gap-2 mb-6">
+                <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-4 sm:mb-6">
                   {data.badges.map((badge, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold text-white bg-white/10 border border-white/15 backdrop-blur-md shadow-xs"
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-white bg-white/10 border border-white/15 backdrop-blur-md shadow-xs"
                     >
                       <span className="text-[#dfb755]">✓</span>
                       <span>{badge}</span>
@@ -449,13 +449,13 @@ export function WeeklySloganSection({
               )}
 
               {/* Action Buttons: Primary Shop Now + WhatsApp Share + Archive Link */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-1">
                 <Link
                   href={data.buttonLink || `/shop/${data.sweet.slug}`}
                   onClick={handleTrackClick}
-                  className="gold-shimmer-btn inline-flex items-center justify-center gap-2 rounded-full py-3 px-6 sm:px-8 text-xs sm:text-sm font-bold uppercase tracking-wider bg-[#dfb755] text-[#140638] hover:bg-[#e6c46e] transition-all shadow-xl active:scale-95 cursor-pointer font-[family-name:var(--font-display)]"
+                  className="gold-shimmer-btn inline-flex items-center justify-center gap-2 rounded-full py-2.5 px-5 sm:py-3 sm:px-8 text-xs sm:text-sm font-bold uppercase tracking-wider bg-[#dfb755] text-[#140638] hover:bg-[#e6c46e] transition-all shadow-xl active:scale-95 cursor-pointer font-[family-name:var(--font-display)]"
                 >
-                  <span>{data.buttonText || "Shop Sweet of the Week"}</span>
+                  <span>{(data.buttonText || "Shop Sweet of the Week").replace(/\s*→+\s*$/, "")}</span>
                   <span className="text-base font-bold">→</span>
                 </Link>
 
@@ -486,7 +486,7 @@ export function WeeklySloganSection({
             {/* Right 5 Columns: Featured Sweet Card with Gentle Floating Motion */}
             <div className="lg:col-span-5 flex flex-col items-center">
               <div
-                className="relative w-full max-w-sm rounded-3xl p-4 sm:p-5 text-white transition-all duration-500 border border-white/20 group hover:shadow-2xl"
+                className="relative w-full max-w-sm rounded-2xl sm:rounded-3xl p-3 sm:p-5 text-white transition-all duration-500 border border-white/20 group hover:shadow-2xl"
                 style={{
                   background: "rgba(255, 255, 255, 0.12)",
                   backdropFilter: "blur(18px)",
@@ -498,7 +498,7 @@ export function WeeklySloganSection({
                 <Link
                   href={`/shop/${data.sweet.slug}`}
                   onClick={handleTrackClick}
-                  className="relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-black/30 shadow-inner group-hover:scale-102 transition-transform duration-500"
+                  className="relative block aspect-[16/9] sm:aspect-[4/3] w-full overflow-hidden rounded-xl sm:rounded-2xl bg-black/30 shadow-inner group-hover:scale-102 transition-transform duration-500"
                 >
                   <Image
                     src={data.sweet.imageUrl || "/images/kaju-katli.jpg"}

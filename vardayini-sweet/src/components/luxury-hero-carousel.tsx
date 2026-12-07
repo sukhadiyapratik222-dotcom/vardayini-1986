@@ -150,7 +150,7 @@ export function LuxuryHeroCarousel({
       onTouchEnd={handleTouchEnd}
     >
       {/* Slide Viewport */}
-      <div className="relative min-h-[500px] sm:min-h-[540px] lg:min-h-[600px] w-full flex items-center">
+      <div className="relative min-h-[400px] sm:min-h-[500px] lg:min-h-[600px] w-full flex items-center">
         {slides.map((slide, idx) => {
           const isActive = idx === currentIndex;
 

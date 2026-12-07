@@ -17,7 +17,7 @@ export function ShowingDropdown({
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const selectedLimit = currentLimit ? (currentLimit === "all" ? "All" : currentLimit) : "9";
+  const selectedLimit = currentLimit ? (currentLimit === "all" ? "All" : currentLimit) : "All";
 
   // Close on outside click
   useEffect(() => {
@@ -44,7 +44,7 @@ export function ShowingDropdown({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="inline-flex items-center justify-between gap-3 rounded-xl border-2 border-[#16a34a] bg-white px-4 py-2 text-sm font-bold text-slate-900 shadow-2xs hover:bg-emerald-50/20 focus:outline-none transition"
+        className="inline-flex items-center justify-between gap-2 sm:gap-3 rounded-xl border-2 border-[#16a34a] bg-white px-2.5 sm:px-4 py-1 sm:py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-2xs hover:bg-emerald-50/20 focus:outline-none transition"
         aria-haspopup="true"
         aria-expanded={isOpen}
       >

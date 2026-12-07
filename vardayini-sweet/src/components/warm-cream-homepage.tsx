@@ -250,7 +250,7 @@ export function WarmCreamHomepage({
             </div>
 
             {/* Single-Line Auto-Scrolling Carousel */}
-            <div className="relative pb-10 px-2 sm:px-5 md:px-6">
+            <div className="relative pb-10 px-0 sm:px-5 md:px-6">
               <Carousel
                 autoplay={specialAutoScroll}
                 autoplayInterval={specialAutoScrollIntervalMs}
@@ -258,7 +258,7 @@ export function WarmCreamHomepage({
                 loop={true}
                 className="w-full"
               >
-                <CarouselContent className="-ml-3.5 sm:-ml-5 py-2">
+                <CarouselContent className="-ml-2.5 sm:-ml-5 py-2">
                   {specialsList.map((product) => {
                     const hasMultipleVariants = product.variants && product.variants.length > 1;
                     const primaryVariant = product.variants[0];
@@ -269,9 +269,9 @@ export function WarmCreamHomepage({
                     return (
                       <CarouselItem
                         key={product.id}
-                        className="pl-3.5 sm:pl-5 basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4"
+                        className="pl-2.5 sm:pl-5 basis-1/2 md:basis-1/3 lg:basis-1/4"
                       >
-                        <article className="cream-card group flex h-full flex-col justify-between overflow-hidden p-3.5">
+                        <article className="cream-card group flex h-full flex-col justify-between overflow-hidden p-2.5 sm:p-3.5">
                           {/* Large Product Food Photography */}
                           <div>
                             <Link
@@ -293,21 +293,21 @@ export function WarmCreamHomepage({
                               )}
 
                               {product.categoryName && (
-                                <div className="absolute top-2 left-2 rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#3b1e54] shadow-xs backdrop-blur-md">
+                                <div className="hidden sm:block absolute top-2 left-2 rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#3b1e54] shadow-xs backdrop-blur-md">
                                   {product.categoryName}
                                 </div>
                               )}
                             </Link>
 
                             {/* Name & Pack Size */}
-                            <div className="mt-3 space-y-1">
+                            <div className="mt-2 sm:mt-3 space-y-1">
                               <Link href={`/shop/${product.slug}`}>
-                                <h3 className="font-[family-name:var(--font-display)] text-sm sm:text-base font-bold text-[#24142e] group-hover:text-[#3b1e54] transition line-clamp-2 min-h-[2.5rem] leading-snug">
+                                <h3 className="font-[family-name:var(--font-display)] text-xs sm:text-base font-bold text-[#24142e] group-hover:text-[#3b1e54] transition line-clamp-2 min-h-[2.1rem] sm:min-h-[2.5rem] leading-snug">
                                   {product.name}
                                 </h3>
                               </Link>
 
-                              <div className="flex items-center justify-between text-[11px] text-slate-500">
+                              <div className="hidden sm:flex items-center justify-between text-[11px] text-slate-500">
                                 <span>Pack: <strong>{primaryVariant?.weight || "250 g"}</strong></span>
                                 {hasMultipleVariants && (
                                   <span className="text-[#b45309] font-semibold">
@@ -319,24 +319,24 @@ export function WarmCreamHomepage({
                           </div>
 
                           {/* Price & Purchase Action */}
-                          <div className="mt-3 pt-2.5 border-t border-slate-100 space-y-2">
+                          <div className="mt-2 sm:mt-3 pt-2 sm:pt-2.5 border-t border-slate-100 space-y-2">
                             <div className="flex items-baseline justify-between gap-2 flex-wrap">
-                              <div className="flex items-baseline gap-2 flex-wrap">
-                                <span className="text-base sm:text-lg font-bold text-[#24142e]">
+                              <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
+                                <span className="text-sm sm:text-lg font-bold text-[#24142e]">
                                   {formatInr(displayPrice)}
                                 </span>
                                 {primaryVariant?.discountedPrice && primaryVariant.price > displayPrice && (
-                                  <span className="text-xs text-slate-500 line-through">
+                                  <span className="text-[11px] sm:text-xs text-slate-500 line-through">
                                     {formatInr(primaryVariant.price)}
                                   </span>
                                 )}
                                 {primaryVariant?.discountedPrice && primaryVariant.price > displayPrice && (
-                                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-200/70">
+                                  <span className="hidden sm:inline-block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-200/70">
                                     {Math.round(((primaryVariant.price - displayPrice) / primaryVariant.price) * 100)}% OFF
                                   </span>
                                 )}
                               </div>
-                              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0">
+                              <span className="hidden sm:inline-block text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0">
                                 100% Desi Ghee
                               </span>
                             </div>
@@ -358,7 +358,7 @@ export function WarmCreamHomepage({
                     );
                   })}
                 </CarouselContent>
-                <CarouselNavigation alwaysShow />
+                <CarouselNavigation alwaysShow className="hidden sm:flex" />
                 <CarouselIndicator className="-bottom-5" />
               </Carousel>
             </div>
@@ -388,8 +388,8 @@ export function WarmCreamHomepage({
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-2xl bg-[#faf6ee] border border-slate-100 space-y-1.5">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                <div className="p-3 sm:p-4 rounded-2xl bg-[#faf6ee] border border-slate-100 space-y-1.5">
                   <span className="text-2xl">🥛</span>
                   <h3 className="font-bold text-[#24142e] text-sm">100% Shuddh Desi Ghee</h3>
                   <p className="text-xs text-slate-600 leading-relaxed">

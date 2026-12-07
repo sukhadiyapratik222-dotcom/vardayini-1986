@@ -99,37 +99,17 @@ export default async function CollectionCategoryPage({
   return (
     <main className="min-h-screen bg-[#faf6ee] pb-16">
       {/* Category Header Banner */}
-      <section className="border-b border-[#dfb755]/25 bg-[#071c54] text-white py-10 sm:py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-4">
-          <nav className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#dfb755]">
-            <Link href="/" className="hover:underline">
-              Home
-            </Link>
-            <span>/</span>
-            <Link href="/shop" className="hover:underline">
-              Shop
-            </Link>
-            {groupInfo && matchedCategory && (
-              <>
-                <span>/</span>
-                <Link href={`/collections/${groupKey}`} className="hover:underline">
-                  {groupInfo.label}
-                </Link>
-              </>
-            )}
-            <span>/</span>
-            <span className="text-white">{title}</span>
-          </nav>
-
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-2 max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dfb755]/20 border border-[#dfb755]/45 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#dfb755]">
+      <section className="border-b border-[#dfb755]/25 bg-[#071c54] text-white py-4 sm:py-10">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 space-y-2 sm:space-y-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-2.5 sm:gap-4">
+            <div className="space-y-1 sm:space-y-2 max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dfb755]/20 border border-[#dfb755]/45 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#dfb755]">
                 ✦ Category Collection
               </span>
-              <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
+              <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
                 {title}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-200 leading-snug line-clamp-2 sm:line-clamp-none">
                 {description} ·{" "}
                 <strong className="text-[#dfb755]">{products.length} items</strong> available
               </p>
@@ -137,7 +117,7 @@ export default async function CollectionCategoryPage({
 
             <Link
               href="/shop"
-              className="self-start md:self-end rounded-full border border-[#dfb755]/50 bg-white/10 hover:bg-white/20 px-4 py-2 text-xs font-bold text-[#dfb755] transition shrink-0"
+              className="hidden sm:inline-flex self-start md:self-end rounded-full border border-[#dfb755]/50 bg-white/10 hover:bg-white/20 px-4 py-2 text-xs font-bold text-[#dfb755] transition shrink-0"
             >
               Browse All Categories →
             </Link>
@@ -145,12 +125,12 @@ export default async function CollectionCategoryPage({
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-6">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 pt-3 sm:pt-8 space-y-3 sm:space-y-6">
         {/* Subcategory Pills & Sort Bar */}
-        <div className="rounded-2xl bg-white/85 border border-[#0b2f8a]/10 p-4 shadow-xs space-y-3">
+        <div className="rounded-xl sm:rounded-2xl bg-white/85 border border-[#0b2f8a]/10 p-2.5 sm:p-4 shadow-xs space-y-2 sm:space-y-3">
           {siblingCategories.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-[#0b2f8a]/10">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1 shrink-0">
+            <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 pb-2 sm:pb-3 border-b border-[#0b2f8a]/10 overflow-x-auto no-scrollbar">
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-0.5 shrink-0">
                 Filter:
               </span>
               {groupKey && (
@@ -184,16 +164,16 @@ export default async function CollectionCategoryPage({
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-xs font-semibold text-slate-600">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+            <div className="text-[11px] sm:text-xs font-semibold text-slate-600">
               Showing <span className="font-bold text-[#071c54]">{products.length}</span>{" "}
               {products.length === 1 ? "product" : "products"} in{" "}
               <span className="text-[#071c54] font-bold">{title}</span>
             </div>
 
             {/* Sort Pills */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">
+            <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-0.5 shrink-0">
                 Sort:
               </span>
               {SORT_OPTIONS.map((opt) => {
@@ -221,7 +201,7 @@ export default async function CollectionCategoryPage({
 
         {/* Product Grid */}
         {products.length > 0 ? (
-          <div className="grid gap-4 sm:gap-6 grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-3 sm:gap-6 grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {products.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

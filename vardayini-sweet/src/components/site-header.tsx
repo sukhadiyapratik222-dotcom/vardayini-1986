@@ -484,10 +484,11 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
               {/* User Account / Login */}
               <Link
                 href={user ? "/account" : "/login"}
-                className="hidden sm:inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-slate-800 hover:text-[#0b2f8a] px-3 py-2 rounded-full hover:bg-slate-100 transition whitespace-nowrap"
+                aria-label={user ? "My Account" : "Login"}
+                className="inline-flex min-h-[38px] min-w-[38px] h-9 w-9 sm:min-h-[44px] sm:h-auto sm:w-auto items-center justify-center sm:justify-start gap-1.5 text-xs font-semibold text-slate-800 hover:text-[#0b2f8a] sm:px-3 sm:py-2 rounded-full border border-slate-200 sm:border-0 bg-white sm:bg-transparent hover:bg-slate-100 transition whitespace-nowrap shrink-0"
               >
-                <UserSvgIcon className="h-4 w-4 text-slate-600" />
-                <span>{user ? user.name.split(" ")[0] : "Login"}</span>
+                <UserSvgIcon className="h-4 w-4 text-slate-700" />
+                <span className="hidden sm:inline">{user ? user.name.split(" ")[0] : "Login"}</span>
               </Link>
 
               {/* Admin / Super Admin Badge */}
@@ -778,9 +779,9 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
           />
 
           {/* Drawer Content */}
-          <div className="fixed inset-y-0 left-0 w-full max-w-sm bg-white shadow-2xl flex flex-col z-50 animate-in slide-in-from-left duration-250">
+          <div className="fixed inset-y-0 left-0 w-full max-w-sm bg-white shadow-2xl flex flex-col z-[70] animate-in slide-in-from-left duration-250">
             {/* Drawer Header */}
-            <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-200 bg-[#faf8f5]">
+            <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-slate-200 bg-[#faf8f5]">
               <div className="flex items-center gap-2">
                 {uiConfig.logo?.type === "image" && uiConfig.logo?.imageUrl ? (
                   <div className="relative h-8 w-8 rounded-full overflow-hidden border border-[#dfb755]/60 shadow-sm shrink-0 bg-white">
@@ -824,8 +825,8 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
               </button>
             </div>
 
-            {/* Drawer Body (Scrollable) */}
-            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
+            {/* Drawer Body (Compact Single-Frame View) */}
+            <div className="flex-1 overflow-y-auto px-3 py-2.5 space-y-2.5">
               {/* Mobile Search Input */}
               <form onSubmit={onSearch} className="relative">
                 <input
@@ -833,23 +834,23 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search sweets & farsan..."
-                  className="w-full rounded-full border border-slate-300 bg-slate-50 pl-9 pr-20 py-2 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#0b2f8a] focus:bg-white"
+                  className="w-full rounded-full border border-slate-300 bg-slate-50 pl-8 pr-18 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#0b2f8a] focus:bg-white"
                 />
-                <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                <SearchIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                 <button
                   type="submit"
-                  className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-[#0b2f8a] text-white px-3 py-1 text-[11px] font-bold"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-[#0b2f8a] text-white px-2.5 py-0.5 text-[10px] font-bold"
                 >
                   Search
                 </button>
               </form>
 
               {/* Special Shortcuts */}
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-1.5">
                 <Link
                   href="/new-products"
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-center gap-1.5 p-2 rounded-xl bg-[#dfb755]/20 border border-[#dfb755]/50 text-[#0b2f8a] font-bold text-xs hover:bg-[#dfb755]/30 transition"
+                  className="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#dfb755]/20 border border-[#dfb755]/50 text-[#0b2f8a] font-bold text-[11px] hover:bg-[#dfb755]/30 transition"
                 >
                   <span>✨</span>
                   <span>New Launches</span>
@@ -857,33 +858,30 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
                 <Link
                   href="/festivals"
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-center gap-1.5 p-2 rounded-xl bg-[#0b2f8a]/10 border border-[#0b2f8a]/20 text-[#0b2f8a] font-bold text-xs hover:bg-[#0b2f8a]/15 transition"
+                  className="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#0b2f8a]/10 border border-[#0b2f8a]/20 text-[#0b2f8a] font-bold text-[11px] hover:bg-[#0b2f8a]/15 transition"
                 >
                   <span>🪔</span>
                   <span>Festive Season</span>
                 </Link>
               </div>
 
-              {/* Categorized Menu List */}
-              <div className="space-y-4">
+              {/* Categorized Menu List (2-Column Compact Grid) */}
+              <div className="space-y-2.5">
                 {CATEGORY_GROUPS.map((group) => (
-                  <div key={group.title} className="space-y-2">
-                    <h5 className="text-[11px] font-extrabold uppercase tracking-wider text-[#0b2f8a] pb-1 border-b border-slate-100 flex items-center justify-between">
+                  <div key={group.title} className="space-y-1">
+                    <h5 className="text-[10px] font-extrabold uppercase tracking-wider text-[#0b2f8a] pb-0.5 border-b border-slate-100">
                       <span>{group.title}</span>
                     </h5>
-                    <div className="grid grid-cols-1 gap-1">
+                    <div className="grid grid-cols-2 gap-1">
                       {group.items.map((item) => (
                         <Link
                           key={item.name}
                           href={item.href}
                           onClick={() => setOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-800 hover:bg-[#0b2f8a]/5 hover:text-[#0b2f8a] transition-colors"
+                          className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-slate-50/70 border border-slate-100 text-[11px] font-semibold text-slate-800 hover:bg-[#0b2f8a]/5 hover:text-[#0b2f8a] transition-colors min-w-0"
                         >
-                          <span className="flex items-center gap-2">
-                            <span>{item.icon}</span>
-                            <span>{item.name}</span>
-                          </span>
-                          <span className="text-slate-400 text-[10px]">→</span>
+                          <span className="shrink-0">{item.icon}</span>
+                          <span className="truncate">{item.name}</span>
                         </Link>
                       ))}
                     </div>
@@ -893,7 +891,7 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
             </div>
 
             {/* Drawer Footer (User & Utility Links) */}
-            <div className="border-t border-slate-200 bg-slate-50 p-4 space-y-2 shrink-0">
+            <div className="border-t border-slate-200 bg-slate-50 p-2.5 space-y-1.5 shrink-0">
               {user?.role === "super_admin" && (
                 <button
                   type="button"

@@ -827,7 +827,7 @@ export default function FestivalsPage() {
     <div className="min-h-screen bg-[#faf7f2] pb-24 text-slate-900 selection:bg-[#dfb755] selection:text-[#3a0913] transition-colors duration-500">
       {/* 1. DYNAMIC FESTIVAL HERO BANNER (TRANSFORMS COMPLETELY PER FESTIVAL!) */}
       <section
-        className={`relative overflow-hidden bg-gradient-to-b ${theme.gradient} text-white py-14 sm:py-20 shadow-2xl transition-all duration-700 ease-in-out`}
+        className={`relative overflow-hidden bg-gradient-to-b ${theme.gradient} text-white py-6 sm:py-14 lg:py-20 shadow-2xl transition-all duration-700 ease-in-out`}
       >
         {/* Dynamic Festival Background Photo with Cross-fade and Vignette */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 transition-opacity duration-700">
@@ -1038,7 +1038,7 @@ export default function FestivalsPage() {
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
                 {searchResults.map((prod) => renderProductCard(prod))}
               </div>
             )}
@@ -1136,7 +1136,7 @@ export default function FestivalsPage() {
                   </div>
 
                   {/* UNIFIED BALANCED GRID */}
-                  <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pt-6">
+                  <div className="relative z-10 grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 pt-6">
                     {sectionProducts.map((prod) => renderProductCard(prod))}
                   </div>
                 </section>
@@ -1157,7 +1157,7 @@ export default function FestivalsPage() {
           <div
             className={`mt-14 sm:mt-16 rounded-3xl bg-gradient-to-r ${theme.gradient} text-white p-8 sm:p-10 shadow-xl border border-white/15 transition-all duration-500`}
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-8">
               {(trustPerks || DEFAULT_TRUST_PERKS).map((perk: any, idx: number) => (
                 <div key={idx} className="flex flex-col items-center text-center space-y-2">
                   <div

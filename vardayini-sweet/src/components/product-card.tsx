@@ -64,7 +64,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     : `${packName} • ${currentWeight}`;
 
   return (
-    <article className="mithai-card group flex flex-col justify-between overflow-hidden bg-white p-3 rounded-2xl h-full shadow-sm hover:shadow-md transition-shadow border border-slate-100/90">
+    <article className="mithai-card group flex flex-col justify-between overflow-hidden bg-white p-2.5 sm:p-3 rounded-2xl h-full shadow-sm hover:shadow-md transition-shadow border border-slate-100/90">
       {/* Product Image & Badges */}
       <div>
         <Link

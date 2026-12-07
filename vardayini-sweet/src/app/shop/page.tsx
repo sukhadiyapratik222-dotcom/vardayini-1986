@@ -89,8 +89,8 @@ export default async function ShopPage({
     filteredProducts = filteredProducts.filter((p) => p.fromPrice <= maxPrice);
   }
 
-  // Pagination & "Showing" Limit (default: 9, options: 9, 15, 24)
-  const limitParam = params.limit || "9";
+  // Pagination & "Showing" Limit (default: all, options: 9, 15, 24, all)
+  const limitParam = params.limit || "all";
   const limit = limitParam === "all" ? filteredProducts.length : Number(limitParam);
   const currentPage = Math.max(1, Number(params.page || 1));
   const totalItems = filteredProducts.length;
@@ -128,44 +128,19 @@ export default async function ShopPage({
       : "100% Shuddh Desi Ghee Mithai, Crunchy Farsan & Bakery Delights";
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8 py-4 sm:py-8 box-border">
-      {/* Top Breadcrumb */}
-      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#0b2f8a]">
-        <Link href="/" className="hover:underline">
-          Home
-        </Link>
-        <span>/</span>
-        <Link href="/shop" className="hover:underline">
-          Shop
-        </Link>
-        {activeGroup && (
-          <>
-            <span>/</span>
-            <Link href={`/shop?group=${activeGroup}`} className="hover:underline">
-              {CATEGORY_GROUPS[activeGroup]?.label}
-            </Link>
-          </>
-        )}
-        {activeCategoryObj && (
-          <>
-            <span>/</span>
-            <span className="text-[#8d6715] truncate max-w-[150px]">{activeCategoryObj.name}</span>
-          </>
-        )}
-      </div>
-
+    <main className="mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8 py-2.5 sm:py-8 box-border">
       {/* Main Page Title Header & Search Bar */}
-      <div className="mt-3 flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 border-b border-[#0b2f8a]/10 pb-4 sm:pb-6 w-full">
-        <div>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 border-b border-[#0b2f8a]/10 pb-2.5 sm:pb-6 w-full">
+        <div className="flex items-baseline justify-between gap-2 md:block">
           <h1 className="font-[family-name:var(--font-display)] text-xl sm:text-3xl lg:text-4xl font-bold text-[#0b2f8a]">
             {heading}
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-[#182230]/75">
-            {subHeading} ·{" "}
+          <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-sm text-[#182230]/75 shrink-0">
+            <span className="hidden sm:inline">{subHeading} · </span>
             <strong className="text-[#0b2f8a] font-semibold">
               {filteredProducts.length} items
             </strong>{" "}
-            available
+            <span className="hidden sm:inline">available</span>
           </p>
         </div>
 
@@ -205,7 +180,7 @@ export default async function ShopPage({
       </div>
 
       {/* 2-Column Responsive Layout: Left Sidebar + Right Products Grid */}
-      <div className="mt-8 flex flex-col lg:flex-row gap-6 lg:gap-8 items-start w-full">
+      <div className="mt-2.5 sm:mt-8 flex flex-col lg:flex-row gap-2.5 sm:gap-6 lg:gap-8 items-start w-full">
         {/* Left Column: Categories & Filter by Price Sidebar */}
         <div className="w-full lg:w-64 xl:w-72 2xl:w-80 shrink-0">
           <ShopDepartmentSidebar
@@ -221,18 +196,18 @@ export default async function ShopPage({
         </div>
 
         {/* Right Column: Active Chips, Showing Bar & Product Grid */}
-        <div className="flex-1 min-w-0 w-full space-y-6">
+        <div className="flex-1 min-w-0 w-full flex flex-col gap-2.5 sm:gap-6">
           {/* Active Filter Chips Bar */}
           {(params.category || activeGroup || minPrice !== undefined || maxPrice !== undefined || search) && (
-            <div className="p-3.5 rounded-2xl bg-white border border-[#0b2f8a]/10 shadow-2xs flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-slate-500 mr-1">Active Filters:</span>
+            <div className="px-2.5 py-1.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white border border-[#0b2f8a]/10 shadow-2xs flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+              <span className="text-[11px] sm:text-xs font-bold text-slate-500 shrink-0">Active:</span>
 
               {activeCategoryObj && (
                 <Link
                   href={activeGroup ? `/shop?group=${activeGroup}` : "/shop"}
-                  className="px-3 py-1 rounded-full text-xs font-bold bg-[#dfb755] text-slate-900 flex items-center gap-1.5 hover:opacity-90"
+                  className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-bold bg-[#dfb755] text-slate-900 flex items-center gap-1.5 hover:opacity-90 whitespace-nowrap shrink-0"
                 >
-                  <span>Category: {activeCategoryObj.name}</span>
+                  <span>{activeCategoryObj.name}</span>
                   <span className="font-mono">✕</span>
                 </Link>
               )}
@@ -240,9 +215,9 @@ export default async function ShopPage({
               {activeGroup && !activeCategoryObj && (
                 <Link
                   href="/shop"
-                  className="px-3 py-1 rounded-full text-xs font-bold bg-[#0b2f8a] text-white flex items-center gap-1.5 hover:opacity-90"
+                  className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-bold bg-[#0b2f8a] text-white flex items-center gap-1.5 hover:opacity-90 whitespace-nowrap shrink-0"
                 >
-                  <span>Department: {CATEGORY_GROUPS[activeGroup]?.label}</span>
+                  <span>{CATEGORY_GROUPS[activeGroup]?.label}</span>
                   <span className="font-mono">✕</span>
                 </Link>
               )}
@@ -256,54 +231,53 @@ export default async function ShopPage({
                     ...(params.sort ? { sort: params.sort } : {}),
                     ...(params.limit ? { limit: params.limit } : {}),
                   }).toString()}`}
-                  className="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-white flex items-center gap-1.5 hover:opacity-90"
+                  className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-bold bg-slate-800 text-white flex items-center gap-1.5 hover:opacity-90 whitespace-nowrap shrink-0"
                 >
                   <span>
-                    Price: {minPrice !== undefined ? `₹${minPrice}` : "₹0"} –{" "}
-                    {maxPrice !== undefined ? `₹${maxPrice}` : "Any"}
+                    {minPrice !== undefined ? `₹${minPrice}` : "₹0"}–{maxPrice !== undefined ? `₹${maxPrice}` : "Any"}
                   </span>
                   <span className="font-mono">✕</span>
                 </Link>
               )}
 
               {search && (
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800">
-                  Search: &ldquo;{search}&rdquo;
+                <span className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-bold bg-slate-100 text-slate-800 whitespace-nowrap shrink-0">
+                  &ldquo;{search}&rdquo;
                 </span>
               )}
 
               <Link
                 href="/shop"
-                className="ml-auto text-xs font-bold text-rose-600 hover:underline px-2"
+                className="ml-auto text-[11px] sm:text-xs font-bold text-rose-600 hover:underline px-1.5 whitespace-nowrap shrink-0"
               >
                 Clear All
               </Link>
             </div>
           )}
 
-          {/* Taste Quiz Banner */}
-          <div className="rounded-2xl bg-gradient-to-r from-amber-50 via-amber-100/60 to-orange-50 border border-amber-300/80 p-3.5 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
-            <div className="flex items-center gap-3">
-              <span className="text-2xl p-2 rounded-xl bg-white shadow-2xs">🪄</span>
-              <div>
-                <p className="text-xs sm:text-sm font-bold text-[#6b1d1d]">
+          {/* Taste Quiz Banner (shown after products on mobile so products come first) */}
+          <div className="order-4 lg:order-none rounded-xl sm:rounded-2xl bg-gradient-to-r from-amber-50 via-amber-100/60 to-orange-50 border border-amber-300/80 px-3 py-2 sm:p-4 flex flex-row items-center justify-between gap-2.5 sm:gap-3 shadow-xs">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <span className="text-lg sm:text-2xl p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-white shadow-2xs shrink-0">🪄</span>
+              <div className="min-w-0">
+                <p className="text-[11px] sm:text-sm font-bold text-[#6b1d1d] leading-snug">
                   Can&apos;t decide? Let our Taste Quiz find your perfect mithai in 30 seconds!
                 </p>
-                <p className="text-[11px] text-amber-800/80">
+                <p className="hidden sm:block text-[11px] text-amber-800/80">
                   Personalized sweet matches based on sweetness preference, nut allergies &amp; budget.
                 </p>
               </div>
             </div>
             <Link
               href="/find-your-mithai"
-              className="shrink-0 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-[#6b1d1d] hover:bg-[#852525] text-white shadow-xs transition"
+              className="shrink-0 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-[#6b1d1d] hover:bg-[#852525] text-white shadow-xs transition whitespace-nowrap"
             >
-              Take Taste Quiz ✨
+              Take Quiz ✨
             </Link>
           </div>
 
           {/* Showing Toolbar matching User Screenshot */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-white border border-[#0b2f8a]/10 shadow-2xs">
+          <div className="flex flex-row items-center justify-between gap-2 px-3 py-2 sm:p-4 rounded-xl sm:rounded-2xl bg-white border border-[#0b2f8a]/10 shadow-2xs">
             <div className="text-xs text-slate-600 font-medium">
               Showing{" "}
               <strong className="text-slate-900 font-bold">
@@ -319,7 +293,7 @@ export default async function ShopPage({
           </div>
 
           {/* Product Cards Grid: 1 col on mobile, 2 cols on tablet/laptop, 3 cols on desktop */}
-          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
             {paginatedProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

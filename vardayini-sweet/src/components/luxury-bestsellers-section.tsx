@@ -439,7 +439,7 @@ export function LuxuryBestsellersSection({
                     damping: 22,
                     delay: Math.min(idx, 4) * 0.05,
                   }}
-                  className="flex-none snap-start w-[72vw] sm:w-[calc((100%-1.25rem)/2)] md:w-[calc((100%-2*1rem)/3)] lg:w-[calc((100%-4*1rem)/5)] group relative flex flex-col justify-between rounded-3xl bg-[#7a1c1c] text-white p-3.5 sm:p-4 shadow-xl hover:shadow-2xl overflow-hidden border border-white/10"
+                  className="flex-none snap-start w-[172px] min-[400px]:w-[186px] sm:w-[calc((100%-1.25rem)/2)] md:w-[calc((100%-2*1rem)/3)] lg:w-[calc((100%-4*1rem)/5)] group relative flex flex-col justify-between rounded-2xl sm:rounded-3xl bg-[#7a1c1c] text-white p-3 sm:p-4 shadow-xl hover:shadow-2xl overflow-hidden border border-white/10"
                 >
                   {/* Subtle Festive Pattern Glow */}
                   <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#dfb755]/15 blur-2xl group-hover:bg-[#dfb755]/25 transition duration-500" />

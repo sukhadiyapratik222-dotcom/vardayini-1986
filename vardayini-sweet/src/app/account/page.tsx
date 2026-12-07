@@ -4,7 +4,6 @@ import { db, ensureDbMigrations } from "@/db";
 import { addresses, categories, orderItems, orders, products, productVariants, returnRequests, users, wishlistItems } from "@/db/schema";
 import { getAuthUser } from "@/lib/auth";
 import { ensureSeeded } from "@/db/seed";
-import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CustomerAccountPortal } from "@/components/customer-account-portal";
 import { AddressItem } from "@/components/account-address-manager";
 import fs from "node:fs";
@@ -446,8 +445,7 @@ export default async function AccountPage(props: {
   const hasPassword = Boolean(dbUser.passwordHash && dbUser.passwordHash.length > 5);
 
   return (
-    <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <Breadcrumbs items={[{ label: "My Account" }]} />
+    <main className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-3 sm:py-8 space-y-3 sm:space-y-6">
       <CustomerAccountPortal
         initialUser={initialUser}
         initialOrders={enrichedOrders}

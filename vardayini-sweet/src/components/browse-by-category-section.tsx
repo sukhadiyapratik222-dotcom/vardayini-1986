@@ -108,12 +108,12 @@ export function BrowseByCategorySection({
       </div>
 
       {/* 2x2 Grid matching the user's wireframe with Real Food Photography */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-5xl mx-auto">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 max-w-5xl mx-auto">
         {cardsList.map((cat) => (
           <Link
             key={cat.id}
             href={cat.href}
-            className="group relative aspect-[4/3] sm:aspect-[16/11] overflow-hidden rounded-[22px] sm:rounded-[28px] shadow-sm hover:shadow-xl transition-all duration-300 block bg-neutral-900 cursor-pointer"
+            className="group relative aspect-[4/3] sm:aspect-[16/11] overflow-hidden rounded-2xl sm:rounded-[28px] shadow-sm hover:shadow-xl transition-all duration-300 block bg-neutral-900 cursor-pointer"
           >
             {/* Real High-Resolution Food Photography */}
             <Image
@@ -128,11 +128,11 @@ export function BrowseByCategorySection({
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent transition-opacity group-hover:from-black/90" />
 
             {/* Content Positioned in Bottom-Left */}
-            <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 text-left select-none">
-              <h3 className="font-[family-name:var(--font-display)] font-serif text-lg sm:text-xl md:text-2xl font-bold uppercase tracking-wide text-white drop-shadow-md leading-tight group-hover:text-[#fef3c7] transition-colors">
+            <div className="absolute bottom-2.5 left-3 right-3 sm:bottom-6 sm:left-6 sm:right-6 text-left select-none">
+              <h3 className="font-[family-name:var(--font-display)] font-serif text-sm sm:text-xl md:text-2xl font-bold uppercase tracking-wide text-white drop-shadow-md leading-tight group-hover:text-[#fef3c7] transition-colors">
                 {cat.title}
               </h3>
-              <p className="mt-1 sm:mt-1.5 text-xs sm:text-sm font-medium text-white/80">
+              <p className="mt-0.5 sm:mt-1.5 text-[11px] sm:text-sm font-medium text-white/80">
                 {cat.itemCount}
               </p>
             </div>

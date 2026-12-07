@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export interface DepartmentGroupInfo {
   key: string;
@@ -123,6 +123,20 @@ export function ShopDepartmentSidebar({
     activeMaxPrice !== undefined ? String(activeMaxPrice) : ""
   );
   const [mobileExpanded, setMobileExpanded] = useState(false);
+  const [mobileTab, setMobileTab] = useState<"categories" | "price">("categories");
+  const dropdownRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setMobileExpanded(false);
+      }
+    }
+    if (mobileExpanded) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [mobileExpanded]);
 
   // Helper to build URL preserving current query params
   const buildUrl = (overrides: Record<string, string | undefined>) => {
@@ -143,45 +157,92 @@ export function ShopDepartmentSidebar({
       minPrice: customMin.trim() ? customMin.trim() : undefined,
       maxPrice: customMax.trim() ? customMax.trim() : undefined,
     });
+    setMobileExpanded(false);
     router.push(url);
   };
 
   const isAllCategoriesActive = !activeCategory && !activeGroup;
 
   return (
-    <aside className="w-full space-y-4 lg:space-y-6">
-      {/* Mobile Accordion Toggle Button */}
+    <aside ref={dropdownRef} className="relative w-full lg:space-y-6">
+      {/* Mobile Dropdown Trigger Button */}
       <button
         type="button"
         onClick={() => setMobileExpanded((prev) => !prev)}
-        className="lg:hidden w-full flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-white border border-[#0b2f8a]/15 shadow-xs text-left transition"
+        className="lg:hidden w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white border-2 border-[#0b2f8a]/30 shadow-xs text-left transition"
+        aria-expanded={mobileExpanded}
+        aria-haspopup="true"
       >
-        <div className="flex items-center gap-2.5">
-          <span className="text-base">🏷️</span>
-          <div>
-            <p className="font-bold text-xs sm:text-sm text-[#0b2f8a]">Filter Categories &amp; Price</p>
-            <p className="text-[10px] sm:text-[11px] text-slate-500">
-              {activeCategory || activeGroup || activeMinPrice !== undefined
-                ? "Active filters applied • Tap to change"
-                : "Browse departments, 18 categories & price"}
-            </p>
-          </div>
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-sm shrink-0">🏷️</span>
+          <p className="font-bold text-xs text-[#0b2f8a] truncate">Filter Categories &amp; Price</p>
         </div>
-        <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#0b2f8a]/10 text-[#0b2f8a]">
-          {mobileExpanded ? "Hide Filters ▲" : "Show Filters ▼"}
+        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0b2f8a]/10 text-[#0b2f8a] shrink-0">
+          {mobileExpanded ? "Filters ▲" : "Filters ▼"}
         </span>
       </button>
 
-      {/* Main Filter Cards Wrapper */}
-      <div className={`space-y-6 ${mobileExpanded ? "block" : "hidden lg:block"}`}>
-        {/* 1. CATEGORIES CARD (Matching Exact Reference Layout) */}
-        <div className="bg-white rounded-3xl p-3.5 sm:p-6 border border-slate-100 shadow-sm space-y-4 sm:space-y-5">
+      {/* Floating Dropdown Panel on Mobile (< lg), Static Sidebar on Desktop (>= lg) */}
+      <div
+        className={`${
+          mobileExpanded
+            ? "block absolute left-0 right-0 top-full mt-2 z-50 rounded-2xl bg-white shadow-2xl border border-slate-200 max-h-[72vh] overflow-y-auto"
+            : "hidden"
+        } lg:static lg:block lg:max-h-none lg:overflow-visible lg:rounded-none lg:bg-transparent lg:shadow-none lg:border-0 divide-y divide-slate-100 lg:divide-y-0 lg:space-y-6`}
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("a")) {
+            setMobileExpanded(false);
+          }
+        }}
+      >
+        {/* Mobile Dropdown Header matching Showing Dropdown Style */}
+        <div className="lg:hidden sticky top-0 z-20 bg-slate-700 text-white px-3.5 py-2.5 rounded-t-2xl space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold tracking-wide">Filter Categories &amp; Price</span>
+            <button
+              type="button"
+              onClick={() => setMobileExpanded(false)}
+              className="text-xs font-bold text-white/80 hover:text-white px-1.5 py-0.5 cursor-pointer"
+              aria-label="Close filters"
+            >
+              ✕
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-slate-800/70 text-[11px] font-bold">
+            <button
+              type="button"
+              onClick={() => setMobileTab("categories")}
+              className={`py-1 rounded-md transition cursor-pointer ${
+                mobileTab === "categories"
+                  ? "bg-white text-slate-900 shadow-xs"
+                  : "text-white/75 hover:text-white"
+              }`}
+            >
+              Categories
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileTab("price")}
+              className={`py-1 rounded-md transition cursor-pointer ${
+                mobileTab === "price"
+                  ? "bg-white text-slate-900 shadow-xs"
+                  : "text-white/75 hover:text-white"
+              }`}
+            >
+              Filter by Price
+            </button>
+          </div>
+        </div>
+        {/* 1. CATEGORIES CARD */}
+        <div className={`${mobileTab === "categories" ? "block" : "hidden"} lg:block bg-white lg:rounded-3xl p-3 lg:p-6 lg:border lg:border-slate-100 lg:shadow-sm space-y-2.5 lg:space-y-5`}>
         {/* Header with Title and Green Underline Bar */}
-        <div>
-          <h2 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-bold text-[#182230] tracking-tight">
-            Categories
-          </h2>
-          <div className="w-12 h-1 bg-[#16a34a] rounded-full mt-1.5 sm:mt-2" />
+        <div className="flex items-center justify-between lg:block">
+          <div>
+            <h2 className="font-[family-name:var(--font-display)] text-lg lg:text-2xl font-bold text-[#182230] tracking-tight">
+              Categories
+            </h2>
+            <div className="w-10 lg:w-12 h-0.5 lg:h-1 bg-[#16a34a] rounded-full mt-1 lg:mt-2" />
+          </div>
         </div>
 
         {/* View Switcher: Departments vs Subcategories */}
@@ -211,20 +272,20 @@ export function ShopDepartmentSidebar({
         </div>
 
         {/* Categories List */}
-        <div className="space-y-1.5">
+        <div className="space-y-1 lg:space-y-1.5">
           {/* Top Row: All Categories */}
           <Link
             href={buildUrl({ category: undefined, group: undefined })}
-            className={`w-full flex items-center justify-between p-2.5 rounded-2xl transition group ${
+            className={`w-full flex items-center justify-between px-2 py-1.5 lg:p-2.5 rounded-xl lg:rounded-2xl transition group ${
               isAllCategoriesActive
                 ? "bg-purple-50/80 border-2 border-purple-500 shadow-xs"
                 : "hover:bg-slate-50 border border-transparent"
             }`}
           >
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-2.5 lg:gap-3 min-w-0">
               {/* 4-Square Grid Icon in Circle */}
               <div
-                className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border transition ${
+                className={`w-7 h-7 lg:w-10 lg:h-10 rounded-full flex items-center justify-center shrink-0 border transition ${
                   isAllCategoriesActive
                     ? "bg-white border-purple-300 text-purple-600"
                     : "bg-white border-slate-200 text-slate-700 shadow-2xs"
@@ -272,15 +333,15 @@ export function ShopDepartmentSidebar({
                   <Link
                     key={dept.key}
                     href={buildUrl({ group: dept.key, category: undefined })}
-                    className={`w-full flex items-center justify-between p-2.5 rounded-2xl transition group ${
+                    className={`w-full flex items-center justify-between px-2 py-1.5 lg:p-2.5 rounded-xl lg:rounded-2xl transition group ${
                       isSelected
                         ? "bg-purple-50/80 border-2 border-purple-500 shadow-xs"
                         : "hover:bg-slate-50 border border-transparent"
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-2.5 lg:gap-3 min-w-0">
                       {/* Circular Photo Avatar */}
-                      <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 border border-slate-200 shadow-2xs bg-slate-100">
+                      <div className="w-7 h-7 lg:w-10 lg:h-10 rounded-full overflow-hidden shrink-0 border border-slate-200 shadow-2xs bg-slate-100">
                         <img
                           src={dept.imageUrl}
                           alt={dept.label}
@@ -387,10 +448,10 @@ export function ShopDepartmentSidebar({
         </div>
       </div>
 
-      {/* 2. FILTER BY PRICE CARD (Matching Reference Image) */}
-      <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
+      {/* 2. FILTER BY PRICE CARD */}
+      <div className={`${mobileTab === "price" ? "block" : "hidden"} lg:block bg-white lg:rounded-3xl p-3 lg:p-6 lg:border lg:border-slate-100 lg:shadow-sm space-y-2.5 lg:space-y-4`}>
         <div>
-          <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[#182230] tracking-tight">
+          <h3 className="font-[family-name:var(--font-display)] text-lg lg:text-xl font-bold text-[#182230] tracking-tight">
             Filter by Price
           </h3>
           <div className="w-10 h-1 bg-[#16a34a] rounded-full mt-1.5" />
