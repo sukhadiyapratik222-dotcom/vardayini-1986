@@ -257,6 +257,29 @@ export async function POST(request: Request) {
     globalAccountLockoutManager.recordSuccess(userLockKey);
     globalAccountLockoutManager.recordSuccess(`ip:${clientIp}`);
 
+    // Track first-time vs returning login & update lastLoginAt + loginCount
+    const isFirstLogin = !user.lastLoginAt;
+    let prefsObj: Record<string, any> = {};
+    try {
+      prefsObj = user.preferences ? JSON.parse(user.preferences) : {};
+    } catch {}
+    const nextLoginCount = Number(prefsObj.loginCount || 0) + 1;
+    const onboardingCompleted = !isFirstLogin || Boolean(prefsObj.onboardingCompleted);
+    const now = new Date();
+    try {
+      await db
+        .update(users)
+        .set({
+          lastLoginAt: now,
+          preferences: JSON.stringify({
+            ...prefsObj,
+            loginCount: nextLoginCount,
+            onboardingCompleted,
+          }),
+        })
+        .where(eq(users.id, user.id));
+    } catch {}
+
     // Set secure HttpOnly session cookie and merge guest cart
     const token = await setAuthCookie(user.id, {
       email: user.email,
@@ -341,6 +364,10 @@ export async function POST(request: Request) {
         role: user.role,
         status: user.status || "active",
         mustChangePassword: Boolean(user.mustChangePassword),
+        isFirstLogin,
+        onboardingCompleted,
+        loginCount: nextLoginCount,
+        lastLoginAt: now.toISOString(),
         accessType: user.accessType || "full",
         permissions: permissionsList,
       },

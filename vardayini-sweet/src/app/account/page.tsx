@@ -44,7 +44,7 @@ export default async function AccountPage(props: {
   await ensureSeeded();
   await ensureDbMigrations();
   const authUser = await getAuthUser();
-  if (!authUser) redirect("/login");
+  if (!authUser) redirect("/login?returnTo=/account");
 
   const resolvedParams = props.searchParams ? await props.searchParams : {};
   const initialTab = resolvedParams?.tab || "overview";
@@ -56,7 +56,7 @@ export default async function AccountPage(props: {
     .where(eq(users.id, authUser.id))
     .limit(1);
 
-  if (!dbUser) redirect("/login");
+  if (!dbUser) redirect("/login?returnTo=/account");
 
   // Link any past guest orders placed with this phone number to the user account
   if (authUser.phone) {

@@ -62,12 +62,13 @@ export function AuthForm({
 
   const getCleanPhone = (val: string) => val.replace(/^(?:\+91|91|0)/, "").replace(/\D/g, "");
 
-  // Determine redirection target safely
-  const getRedirectTarget = (userRole?: string) => {
+  // Determine redirection target safely (supports returnTo & redirect + first-time onboarding)
+  const getRedirectTarget = (userRole?: string, isFirstLogin?: boolean) => {
     let redirectParam = explicitRedirectUrl;
     if (!redirectParam && searchParams) {
       try {
-        redirectParam = searchParams.get("redirect") || undefined;
+        redirectParam =
+          searchParams.get("returnTo") || searchParams.get("redirect") || undefined;
       } catch {}
     }
 
@@ -76,15 +77,14 @@ export function AuthForm({
       redirectParam.startsWith("/") &&
       !redirectParam.startsWith("//");
 
-    return (isValidRedirect && redirectParam)
-      ? redirectParam
-      : userRole === "admin" || userRole === "super_admin"
-      ? "/admin"
-      : "/";
+    if (isValidRedirect && redirectParam) return redirectParam;
+    if (userRole === "admin" || userRole === "super_admin") return "/admin";
+    if (isFirstLogin) return "/account?welcome=1";
+    return "/";
   };
 
-  const navigateToTarget = (userRole?: string) => {
-    const target = getRedirectTarget(userRole);
+  const navigateToTarget = (userRole?: string, isFirstLogin?: boolean) => {
+    const target = getRedirectTarget(userRole, isFirstLogin);
     if (typeof window !== "undefined") {
       window.location.href = target;
     } else {
@@ -405,8 +405,13 @@ export function AuthForm({
         return;
       }
 
-      setSuccessMsg("✓ Welcome back! Signing you in...");
-      navigateToTarget(data?.user?.role);
+      const isFirst = Boolean(data?.user?.isFirstLogin && !data?.user?.onboardingCompleted);
+      setSuccessMsg(
+        isFirst
+          ? "✓ Welcome to Vardayini! Setting up your profile..."
+          : "✓ Welcome back! Signing you in..."
+      );
+      navigateToTarget(data?.user?.role, isFirst);
     } catch {
       setError("Sign in failed. Please check your network and credentials.");
     } finally {
@@ -920,8 +925,11 @@ export function AuthForm({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#6b1d1d] mb-1">Password</label>
+              <label htmlFor="register-password" className="block text-xs font-bold text-[#6b1d1d] mb-1">
+                Password
+              </label>
               <input
+                id="register-password"
                 type="password"
                 value={password}
                 onChange={(e) => {
@@ -929,11 +937,39 @@ export function AuthForm({
                   clearFieldError("password");
                 }}
                 required
-                placeholder="Min 6 characters"
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby="password-strength-hint"
+                placeholder="Min 8 chars (e.g. Name@123)"
                 className="w-full rounded-2xl border border-[#6b1d1d]/15 px-3.5 py-2.5 text-sm bg-white focus:border-[#c45c26] focus:outline-none focus:ring-2 focus:ring-[#c45c26]/20"
               />
+              {password.length > 0 && (() => {
+                const checks = [
+                  password.length >= 8,
+                  /[A-Z]/.test(password),
+                  /[a-z]/.test(password),
+                  /\d/.test(password),
+                  /[^A-Za-z0-9\s]/.test(password),
+                ];
+                const score = checks.filter(Boolean).length;
+                const label = score <= 2 ? "Weak" : score <= 4 ? "Fair" : "Strong";
+                const barColor =
+                  score <= 2 ? "bg-rose-500" : score <= 4 ? "bg-amber-500" : "bg-emerald-600";
+                return (
+                  <div id="password-strength-hint" className="mt-1.5 space-y-1">
+                    <div className="flex items-center justify-between text-[10px] font-bold">
+                      <span className="text-slate-500">Strength:</span>
+                      <span className={score <= 2 ? "text-rose-600" : score <= 4 ? "text-amber-700" : "text-emerald-700"}>
+                        {label} ({score}/5)
+                      </span>
+                    </div>
+                    <div className="h-1 w-full rounded-full bg-slate-200 overflow-hidden">
+                      <div className={`h-full ${barColor} transition-all`} style={{ width: `${(score / 5) * 100}%` }} />
+                    </div>
+                  </div>
+                );
+              })()}
               {fieldErrors.password && (
-                <p className="text-xs text-red-600 mt-1 ml-1">{fieldErrors.password}</p>
+                <p className="text-xs text-red-600 mt-1 ml-1" role="alert">{fieldErrors.password}</p>
               )}
             </div>
             <div>

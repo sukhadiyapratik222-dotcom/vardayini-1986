@@ -15,6 +15,18 @@ export function middleware(request: NextRequest) {
     });
   }
 
+  // Protected customer routes: redirect unauthenticated visitors to /login with returnTo
+  // (Checkout remains accessible for guest checkout without forcing login prematurely)
+  const pathname = request.nextUrl.pathname;
+  if (pathname === "/account" || pathname.startsWith("/account/")) {
+    const hasSessionCookie = Boolean(request.cookies.get("vs_session")?.value);
+    if (!hasSessionCookie) {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("returnTo", `${pathname}${request.nextUrl.search}`);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
+
   // 3. Ensure a persistent guest cart cookie (vs_cart) exists on all requests
   // Reuse any incoming x-cart-session-id header and forward newly generated IDs to the route handler
   const existingCartCookie = request.cookies.get("vs_cart")?.value;
