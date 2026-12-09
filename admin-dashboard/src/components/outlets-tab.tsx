@@ -841,7 +841,18 @@ export function OutletsTab() {
                   <input
                     type="text"
                     value={String(editingStore.lat)}
-                    onChange={(e) => setEditingStore({ ...editingStore, lat: e.target.value })}
+                    onChange={(e) => {
+                      const nextLat = e.target.value;
+                      const currentUrl = (editingStore.mapUrl || "").trim();
+                      const isAutoCoordUrl = !currentUrl || /^https?:\/\/maps\.google\.com\/maps\?q=-?\d/i.test(currentUrl);
+                      setEditingStore({
+                        ...editingStore,
+                        lat: nextLat,
+                        ...(isAutoCoordUrl && nextLat.trim() && String(editingStore.lng).trim()
+                          ? { mapUrl: `https://maps.google.com/maps?q=${nextLat.trim()},${String(editingStore.lng).trim()}` }
+                          : {}),
+                      });
+                    }}
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-amber-600 focus:outline-hidden"
                   />
                 </div>
@@ -850,7 +861,18 @@ export function OutletsTab() {
                   <input
                     type="text"
                     value={String(editingStore.lng)}
-                    onChange={(e) => setEditingStore({ ...editingStore, lng: e.target.value })}
+                    onChange={(e) => {
+                      const nextLng = e.target.value;
+                      const currentUrl = (editingStore.mapUrl || "").trim();
+                      const isAutoCoordUrl = !currentUrl || /^https?:\/\/maps\.google\.com\/maps\?q=-?\d/i.test(currentUrl);
+                      setEditingStore({
+                        ...editingStore,
+                        lng: nextLng,
+                        ...(isAutoCoordUrl && String(editingStore.lat).trim() && nextLng.trim()
+                          ? { mapUrl: `https://maps.google.com/maps?q=${String(editingStore.lat).trim()},${nextLng.trim()}` }
+                          : {}),
+                      });
+                    }}
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-amber-600 focus:outline-hidden"
                   />
                 </div>

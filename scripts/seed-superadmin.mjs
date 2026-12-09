@@ -11,7 +11,7 @@ const port = Number(process.env.MYSQL_PORT) || 3306;
 // Parse CLI args
 const args = process.argv.slice(2);
 let superAdminEmail = "pratik222@gmail.com";
-let superAdminPassword = "Pratik@#123";
+let superAdminPassword = process.env.SUPER_ADMIN_PASSWORD || "";
 let superAdminName = "Pratik Sukhadiya";
 let forceChange = true;
 
@@ -24,11 +24,14 @@ for (let i = 0; i < args.length; i++) {
 }
 
 async function run() {
+  if (!superAdminPassword) {
+    throw new Error("Set SUPER_ADMIN_PASSWORD or provide --password to initialize the super-admin account.");
+  }
+
   console.log("==================================================");
   console.log("   Vardayini Sweets · Super Admin Initializer    ");
   console.log("==================================================");
   console.log(`• Target Email:          ${superAdminEmail}`);
-  console.log(`• Initial Password:      ${superAdminPassword}`);
   console.log(`• Full Name:             ${superAdminName}`);
   console.log(`• Force Password Change: ${forceChange ? "YES (Required on 1st login)" : "NO"}`);
   console.log("--------------------------------------------------");
@@ -127,7 +130,6 @@ async function run() {
     console.log("--------------------------------------------------");
     console.log("🎉 SUCCESS: Super Admin is ready!");
     console.log(`   Email:    ${superAdminEmail}`);
-    console.log(`   Password: ${superAdminPassword}`);
     console.log(`   Role:     super_admin`);
     console.log(`   Status:   active`);
     console.log(`   Access:   Full unrestricted access (owner)`);

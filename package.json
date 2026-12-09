@@ -14,7 +14,17 @@
   },
   "dependencies": {
     "@vercel/functions": "^3.10.5",
+    "firebase": "^13.4.0",
+    "ioredis": "^6.1.0",
     "mongodb": "^7.7.0",
-    "mysql2": "^3.24.5"
+    "mysql2": "^3.26.0",
+    "swiper": "^14.4.0"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.13.6"
+  },
+  "allowScripts": {
+    "@firebase/util@1.15.3": true,
+    "protobufjs@7.6.6": true
   }
 }

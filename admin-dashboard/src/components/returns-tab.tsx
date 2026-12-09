@@ -60,7 +60,7 @@ export default function ReturnsTab() {
   // Return Policy Settings Modal State
   const [showPolicyModal, setShowPolicyModal] = useState(false);
   const [policyTitle, setPolicyTitle] = useState("");
-  const [policyHours, setPolicyHours] = useState(24);
+  const [policyHours, setPolicyHours] = useState(1);
   const [policyOverview, setPolicyOverview] = useState("");
   const [policyTurnaround, setPolicyTurnaround] = useState("5-7 working days after approval");
   const [policyNoticeNote, setPolicyNoticeNote] = useState("");
@@ -94,16 +94,16 @@ export default function ReturnsTab() {
       .getUiConfig()
       .then((cfg: any) => {
         const pol = cfg?.returnPolicy || {};
-        setPolicyTitle(pol.title || "24-Hour Perishable Sweets Exchange & Return Policy");
-        setPolicyHours(pol.windowHours || 24);
+        setPolicyTitle(pol.title || "1-Hour Perishable Sweets Exchange & Return Policy");
+        setPolicyHours(pol.windowHours || 1);
         setPolicyOverview(
           pol.overview ||
-            "Sweets and farsan are perishable food items prepared fresh daily with 100% pure desi cow ghee. Under FSSAI guidelines, exchanges or refunds are accepted exclusively for wrong items, damaged packaging, spoiled product, or missing items reported within 24 hours of delivery with photographic proof."
+            "Sweets and farsan are perishable food items prepared fresh daily with 100% pure desi cow ghee. Under FSSAI guidelines, exchanges or refunds are accepted exclusively for wrong items, damaged packaging, spoiled product, or missing items reported within 1 hour of delivery with photographic proof. After 1 hour, products cannot be returned or exchanged."
         );
         setPolicyTurnaround(pol.refundTurnaround || "5-7 working days after approval");
         setPolicyNoticeNote(
           pol.noticeNote ||
-            "All claims require order number and photo proof within 24 hours of delivery. Refunds are processed in 5-7 working days upon approval."
+            "All claims require order number and photo proof within 1 hour of delivery. Refunds are processed in 5-7 working days upon approval."
         );
         setPolicyPhone(pol.supportPhone || "+91 63521 19329");
       })
@@ -164,7 +164,7 @@ export default function ReturnsTab() {
       await api.updateUiConfig({
         returnPolicy: {
           title: policyTitle.trim(),
-          windowHours: Number(policyHours) || 24,
+          windowHours: Number(policyHours) || 1,
           overview: policyOverview.trim(),
           refundTurnaround: policyTurnaround.trim(),
           noticeNote: policyNoticeNote.trim(),
@@ -192,7 +192,7 @@ export default function ReturnsTab() {
               Returns &amp; Exchanges Desk
             </h1>
             <span className="rounded-full bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 text-xs font-bold">
-              24-Hour Perishable SLA
+              1-Hour Perishable SLA
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-1">
@@ -693,7 +693,7 @@ export default function ReturnsTab() {
                   required
                 />
                 <p className="text-[10px] text-slate-400 mt-0.5">
-                  Perishable sweets standard is 24 hours.
+                  Perishable sweets standard is 1 hour.
                 </p>
               </div>
 

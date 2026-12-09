@@ -93,9 +93,9 @@ Status      ALL TESTS PASSING (100%)
 
 ### Critical Defects (6/6 FIXED)
 
-#### DEF-01: Hardcoded Admin Key Backdoor (`"vardayini-admin-secret"`)
+#### DEF-01: Admin Authentication Bypass
 * **Status:** **FIXED**
-* **Remediation:** Removed static string authorization. Enforced constant-time header comparison (`crypto.timingSafeEqual`) against `process.env.ADMIN_API_KEY`. If `ADMIN_API_KEY` is not set in environment, key-based access is completely disabled. Removed `Access-Control-Allow-Origin: *` wildcard from all admin endpoints. Dashboard requests are routed through a server-only catch-all proxy (`/api/store/[...path]`) which injects `process.env.STORE_ADMIN_KEY`.
+* **Remediation:** Admin APIs now require a signed, database-backed user session. Caller-supplied role/email headers, default API keys, offline fallback sessions, and proxy-injected privileges were removed. The dashboard proxy forwards only its HttpOnly session cookie.
 
 #### DEF-02: Unauthenticated `PUT /api/ui-config` Endpoint
 * **Status:** **FIXED**
@@ -211,11 +211,11 @@ The following environment variables have been introduced or formalized:
 
 | Variable Name | Application | Scope | Required In Production? | Description & Security Purpose |
 |---|---|---|:---:|---|
-| **`ADMIN_API_KEY`** | `ai-genrated` | Server-only | **YES** | Secret API key string required for administrative backend endpoints (`/api/admin/*`, `/api/orders`, `/api/ui-config`). Compared in constant time (`crypto.timingSafeEqual`). If unset, key access is disabled. |
-| **`SESSION_SECRET`** | `ai-genrated` | Server-only | **YES** | Cryptographic key used to compute HMAC SHA-256 signatures on session cookies (`vs_session`, `vs_cart`). In production (`NODE_ENV=production`), startup fails if unset or set to the default dev placeholder. |
+| **`SESSION_SECRET`** | `ai-genrated` | Server-only | **YES** | Cryptographic key used to sign `vs_session`. Production runtime fails closed if it is missing; development generates a process-local random key. |
+| **`ADMIN_SEED_PASSWORD`** | `ai-genrated` | Server-only | When seeding an admin | Initial password for a new `admin@vardayini.com` account; there is no built-in default. |
+| **`SUPER_ADMIN_PASSWORD`** | `ai-genrated` | Server-only | When seeding a super-admin | Initial password for a new super-admin account; there is no built-in default. |
 | **`SEED_DEMO_USERS`** | `ai-genrated` | Server-only | **NO** (Default `false`) | Boolean flag (`"true"` / `"false"`). When false or unset in production, well-known demo accounts are omitted from initial database seeding to prevent unauthorized access. |
 | **`STORE_API_URL`** | `admin-dashboard` | Server-only | **YES** | Storefront backend origin URL (e.g. `http://storefront:3000` or `https://api.vardayini.com`). Used exclusively by the server-side proxy route handler (`/api/store/[...path]`). |
-| **`STORE_ADMIN_KEY`** | `admin-dashboard` | Server-only | **YES** | Admin API key attached by the dashboard proxy as the `x-admin-key` header to authenticate proxy requests with the storefront. Never exposed to browser clients. |
 | **`NEXT_PUBLIC_STORE_API`** | `admin-dashboard` | Client & Server | **YES** | Public storefront origin used for live preview iframes and customer storefront redirect links. Defaults to `http://localhost:3000`. |
 
 ---
@@ -325,18 +325,11 @@ All requirements of the defect remediation ticket have been executed, verified, 
 
 ## 13. Admin Dashboard Data Proxy & Auth Resolution
 
-* **Defect**: The admin dashboard displayed the combined banner error:
-  `Orders: HTTP 500: Internal Server Error • Products: HTTP 403: Admin only • Inventory: HTTP 403: Admin only`.
-* **Root Causes**:
-  1. **Missing `ADMIN_API_KEY` in Environment**: Neither `ai-genrated` nor `admin-dashboard` had a `.env` or `.env.local` file defining `ADMIN_API_KEY`. As specified in the security requirements, `isAuthorizedAdmin()` disabled key access when `ADMIN_API_KEY` was unset, causing proxy calls to `/api/admin/products` and `/api/admin/inventory` to return `403 Admin only`.
-  2. **Cookie-Forwarded Customer Session in Proxy**: When an administrator had previously logged into the storefront as a customer, the browser forwarded the customer's `vs_session` cookie through the admin proxy. In `GET /api/orders`, non-admin status caused the route to fall back to `where(eq(orders.userId, user.id))` rather than returning all orders.
-  3. **Unscoped Database Query in `GET /api/orders`**: In `GET /api/orders`, direct queries using `db.select().from(orders)` threw database exceptions when running on unmigrated database instances, resulting in an unhandled `HTTP 500: Internal Server Error`.
-* **Remediation**:
-  1. **Configured `.env.local`**: Created unified `.env.local` files across `ai-genrated/`, `admin-dashboard/`, and workspace root setting `ADMIN_API_KEY=vsm_admin_secret_key_2026_secured` and `STORE_ADMIN_KEY=vsm_admin_secret_key_2026_secured`.
-  2. **Robust Key Resolution**: Updated `ai-genrated/src/lib/admin-auth.ts` with `resolveAdminKey()` to read from `.env.local` dynamically while strictly adhering to constant-time comparison and 403 rejection for missing or mismatched keys.
-  3. **Admin Proxy Header Injection**: Updated `admin-dashboard/src/app/api/store/[...path]/route.ts` with `getStoreAdminKey()` to guarantee outgoing requests always supply the authorized `x-admin-key`.
-  4. **Scoped Column Fallback in `GET /api/orders`**: Added try/catch fallback with explicit column selection to both admin and user order queries in `ai-genrated/src/app/api/orders/route.ts` so orders can never throw uncaught 500 errors.
-* **Status**: Fixed & Verified (All 85 Vitest tests passing, 0 TypeScript errors, 0 ESLint errors).
+The dashboard login exchanges credentials with the storefront and stores the signed
+storefront session in an HttpOnly dashboard cookie. Admin proxy routes forward that
+session only; the storefront validates the signature, expiry, user record, status,
+and database role for every protected request. Missing or invalid sessions fail
+closed. Offline identity fallbacks and static API-key authorization are not supported.
 
 ---
 
@@ -366,3 +359,88 @@ All requirements of the defect remediation ticket have been executed, verified, 
   * 100% passing test suite across all 11 test suites and 85 tests in `ai-genrated`.
   * Verified `admin-dashboard/AGENTS.md` is present and unmodified.
 * **Status**: Complete & Verified.
+
+---
+
+## 15. Follow-up QA Run — November 23, 2026
+
+This follow-up was run against the existing local development databases, which already contain QA orders. It supersedes earlier test-count and sign-off statements above for the current worktree; it is not a clean-database release certification.
+
+### Results
+
+| Area | Verification | Result |
+|---|---|---|
+| Automated tests | `ai-genrated`: `npm test` | **PASSED** — 30 files, 273 tests |
+| Storefront types | `ai-genrated`: `npm run typecheck` | **PASSED** |
+| Admin types | `admin-dashboard`: `npx tsc --noEmit` | **PASSED** |
+| Storefront lint | Targeted ESLint on changed files | **0 errors**, 2 existing React Hook dependency warnings in `checkout-form.tsx` |
+| Admin lint | `npm run lint` scans generated `.next` output; source-only `npx eslint src` | **FAILED** — source-only lint reports 214 errors and 65 warnings. The package lint command also reports generated-build errors. No dashboard code was changed in this follow-up. |
+| Mobile layout | Storefront and admin at 390px viewport | **PASSED** — no horizontal overflow |
+| Basic security probes | Unauthenticated admin APIs; script-like and SQL-like shop search input | **PASSED** — admin APIs returned 401; script did not execute; SQL-like search returned no products |
+| Admin password handling | Login implementation and source search | Login compares bcrypt hashes; the supplied default password string is absent from application code (it appears only in the weak-password denylist). This does not certify external database contents. |
+| Page timing | Storefront homepage navigation timing | DOM content loaded in 682ms in this local run; full load timing was unavailable, so no full-load SLA is claimed. |
+
+### Post-fix live order cycle
+
+Placed pickup order `VSM-20261123-0C289302` for one 250g Kaju Katli:
+
+1. Added the product, selected a pickup branch/time, and verified the pickup summary showed **₹303** (versus **₹352** for delivery).
+2. The non-production OTP simulation accepted the displayed code and created one Pending order. The order page showed the confirmation, pickup details, recipient, and order items.
+3. Admin displayed the correct order-specific name and phone and saved **Pending → Confirmed → Packed → Cancelled**.
+4. After cancellation, the product API showed stock back at **76**; the cart was empty. Reloading/querying orders found exactly one match for this order number.
+
+In an earlier live cycle in this QA task, invalid phone and incorrect OTP submissions were rejected, cancellation restored stock, and refresh did not duplicate the order. No additional order was left active in this run; the new QA order is retained as Cancelled.
+
+### Current issue table
+
+| ID | Area | Severity | Steps to reproduce | Suggested fix |
+|---|---|---|---|---|
+| QA-23 | Admin / local runtime | Medium | Open `http://localhost:3001/` while the admin dev server's Turbopack PostCSS worker is stalled; the page returns HTTP 500 and reports a worker timeout. Restarting the confirmed project dev server restored HTTP 200. | Investigate why the PostCSS worker times out under this workspace; verify sustained operation after recovery rather than relying on restarts. |
+| QA-24 | Customer checkout | Low | Open pickup checkout before slot availability finishes loading; it briefly says “No pickup slots available,” then options appear after the slot request completes. | Show an explicit loading state until availability has resolved; reserve the empty-state message for a completed empty response. |
+| QA-25 | Customer storefront | Low | Load the homepage and order page and inspect the browser console; Next/Image reports missing `sizes` and invalid `position` warnings for some `fill` images. | Give each `fill` image a positioned parent and appropriate responsive `sizes`. |
+| QA-26 | Admin / notifications | Low; intermittent | During the local admin recovery, the notification request returned HTTP 502 (“Store service unavailable”); the dashboard subsequently loaded its orders. | Recheck after a stable server run and surface a retryable notification error if the 502 persists. |
+| QA-27 | Admin / developer tooling | Low | Run `npm run lint` in `admin-dashboard`; it also analyzes generated `.next` files. Running `npx eslint src` still reports 214 errors and 65 warnings. | Exclude generated output from the lint target, then address source findings in a separate approved cleanup. |
+
+### Scope not completed
+
+The broad sticky-cart/customer redesign and additional admin dashboard, filtering, invoice, and notification UX work have not been undertaken here; they are larger design changes and remain subject to owner approval. Delivery, pickup, and checkout were exercised on desktop and narrow mobile widths, but exhaustive browser/device, production-provider, and sustained-load testing was not performed.
+
+---
+
+## 16. Approved Admin UX Continuation — November 23, 2026
+
+The owner approved admin UX changes only, preserving the existing visual style and avoiding database changes.
+
+### Changes
+
+* Added order search by order number, customer, phone, or email; inclusive From/To date filters use the store's Asia/Kolkata calendar day; expanded the status filter to include all order states.
+* Added truthful Today’s Orders, Today’s Revenue, Pending Orders, and Low Stock (under 5) overview metrics.
+* Removed fabricated dashboard fallback counts. If a metric cannot be loaded or derived, it is shown as unavailable instead of using sample values; stats request failures now flow through the dashboard error handling.
+* Existing order notifications, product/stock/price management, status badges, invoice link, and invoice print action were present and reused without duplication.
+* No database/schema changes were made.
+
+### Verification
+
+| Area | Verification | Result |
+|---|---|---|
+| Admin types | `admin-dashboard`: `npx tsc --noEmit` | **PASSED** |
+| Changed component lint | Targeted ESLint on `overview-tab.tsx` and `orders-tab.tsx` | **0 errors**; 2 existing warnings (hook dependencies and `<img>`) |
+| Admin page | Existing authenticated admin at `http://localhost:3001/` | **PASSED** — dashboard and orders rendered with live local data |
+| Search | Search exact QA order number, then a nonexistent term | **PASSED** — exact order found; unrelated order excluded |
+| Date/status filters | Set both dates to 2026-11-23, then select Cancelled | **PASSED** — 4 matching records, all Cancelled |
+| Daily metrics | Checked overview against orders dated 2026-11-23 after the cycle retest | **PASSED** — 4 orders, ₹0 non-cancelled revenue, 0 pending, 0 low-stock; all four same-day QA orders were cancelled |
+| Mobile overflow | Admin viewport 384px | **PASSED** — document width remained 384px |
+
+### Post-admin-fix order cycle retest
+
+1. Added one 250g Kaju Katli, increased and decreased quantity, and confirmed the pickup total was ₹303.
+2. A 9-digit phone number was rejected. The valid QA contact received the local simulation OTP and the order was confirmed as `VSM-20261123-5A9D6E47`.
+3. Reloading the confirmation page kept the same order number and an empty cart. The orders API returned exactly one match, and the admin notification badge incremented from 7 to 8.
+4. Admin showed the order and saved Pending → Confirmed → Packed → Cancelled. Stock moved from 75 after placement back to 76 after cancellation.
+5. Date + Cancelled filtering returned the four same-day QA records; no test order remains active.
+
+Notification polling still encountered intermittent HTTP 502 responses during the local run (QA-26); no notification backend changes were made.
+
+### Remaining scope
+
+Sticky-cart/customer redesign and exhaustive browser/device, production-provider, and sustained-load testing remain out of scope.

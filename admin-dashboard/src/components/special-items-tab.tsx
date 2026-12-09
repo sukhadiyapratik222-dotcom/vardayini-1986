@@ -30,6 +30,10 @@ export function SpecialItemsTab({ config, products, onRefresh }: SpecialItemsTab
   );
   const [linkText, setLinkText] = useState(initialSpecial.linkText || "See all 24+ items →");
   const [linkUrl, setLinkUrl] = useState(initialSpecial.linkUrl || "/shop");
+  const [autoScroll, setAutoScroll] = useState(initialSpecial.autoScroll ?? true);
+  const [autoScrollSeconds, setAutoScrollSeconds] = useState(
+    Math.max(2, Math.round((initialSpecial.autoScrollIntervalMs || 3500) / 1000))
+  );
   const [selectedIds, setSelectedIds] = useState<number[]>(initialSpecial.productIds || []);
 
   const [saving, setSaving] = useState(false);
@@ -124,6 +128,8 @@ export function SpecialItemsTab({ config, products, onRefresh }: SpecialItemsTab
           productIds: selectedIds,
           linkText,
           linkUrl,
+          autoScroll,
+          autoScrollIntervalMs: Math.min(15000, Math.max(1500, autoScrollSeconds * 1000)),
         },
       });
       toast.success("✓ Our Special Items updated successfully on storefront!");
@@ -252,6 +258,38 @@ export function SpecialItemsTab({ config, products, onRefresh }: SpecialItemsTab
                   />
                 </div>
               </div>
+
+              <div className="flex items-center justify-between pt-3 border-t border-slate-100 gap-3">
+                <div>
+                  <h3 className="font-bold text-xs text-[#182230]">Auto-Scroll Single Row</h3>
+                  <p className="text-[11px] text-[#5e6d82]">Scroll products automatically in one horizontal line</p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={autoScroll}
+                    onChange={(e) => setAutoScroll(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#0b2f8a]" />
+                </label>
+              </div>
+
+              {autoScroll && (
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#5e6d82] mb-1.5">
+                    Auto-Scroll Speed (Seconds)
+                  </label>
+                  <input
+                    type="number"
+                    min={2}
+                    max={15}
+                    value={autoScrollSeconds}
+                    onChange={(e) => setAutoScrollSeconds(Math.min(15, Math.max(2, Number(e.target.value) || 3)))}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-[#0b2f8a] focus:outline-none"
+                  />
+                </div>
+              )}
             </div>
 
             <div className="pt-2">
@@ -272,7 +310,7 @@ export function SpecialItemsTab({ config, products, onRefresh }: SpecialItemsTab
               <span>💡</span> Storefront Layout Positioning
             </p>
             <p className="text-slate-600 leading-relaxed">
-              This container renders right <strong>above Fresh Daily Specials</strong> on the storefront homepage. Adding 4 to 8 items creates a full, balanced showcase row.
+              These selected products display in a <strong>single auto-scrolling horizontal row</strong> on the storefront homepage. Add 4+ items to showcase smooth continuous scrolling.
             </p>
           </div>
         </div>

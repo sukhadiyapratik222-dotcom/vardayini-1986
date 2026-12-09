@@ -87,6 +87,8 @@ export interface UiConfig {
     productIds: number[];
     linkText: string;
     linkUrl: string;
+    autoScroll?: boolean;
+    autoScrollIntervalMs?: number;
   };
   festivalPage?: FestivalPageConfig;
   browseByCategory?: BrowseByCategoryConfig;
@@ -934,7 +936,7 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
     });
-    return handleResponse<{ success: boolean; user: any }>(res, "Authentication failed");
+    return handleResponse<{ success: boolean; user: any }>(res, "Invalid email or password");
   },
 
   async logout(): Promise<{ success: boolean }> {
@@ -1454,6 +1456,35 @@ export const api = {
       body: JSON.stringify(payload),
     });
     return handleResponse<{ success: boolean }>(res, "Failed to create notification");
+  },
+
+  async getCustomerNotifications(): Promise<{ notifications: CustomerNotificationItem[] }> {
+    const res = await fetch(`${PROXY_BASE}/api/admin/customer-notifications`, {
+      cache: "no-store",
+    });
+    return handleResponse<{ notifications: CustomerNotificationItem[] }>(res, "Failed to load customer notifications");
+  },
+
+  async sendCustomerNotification(payload: {
+    title: string;
+    message: string;
+    type?: string;
+    userId?: number | null;
+    actionUrl?: string | null;
+  }): Promise<{ success: boolean; id?: number; message?: string }> {
+    const res = await fetch(`${PROXY_BASE}/api/admin/customer-notifications`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    return handleResponse<{ success: boolean; id?: number; message?: string }>(res, "Failed to send customer notification");
+  },
+
+  async deleteCustomerNotification(id: number): Promise<{ success: boolean }> {
+    const res = await fetch(`${PROXY_BASE}/api/admin/customer-notifications?id=${id}`, {
+      method: "DELETE",
+    });
+    return handleResponse<{ success: boolean }>(res, "Failed to delete customer notification");
   },
 
   // Stores / Outlets Management
@@ -2101,7 +2132,7 @@ export const api = {
     return `${PROXY_BASE}/api/admin/slogans/analytics/export`;
   },
 
-  // Perishable Sweets Returns & Exchanges (24-Hour SLA)
+  // Perishable Sweets Returns & Exchanges (1-Hour SLA)
   async getReturns(params?: { status?: string; search?: string }): Promise<{
     items: ReturnRequestItem[];
     total: number;
@@ -2493,5 +2524,17 @@ export interface SecurityHistoryItem {
   userAgent?: string | null;
   status: string;
   reason?: string | null;
+  createdAt: string;
+}
+
+export interface CustomerNotificationItem {
+  id: number;
+  userId?: number | null;
+  isBroadcast: boolean;
+  type: string;
+  title: string;
+  message: string;
+  orderNumber?: string | null;
+  actionUrl?: string | null;
   createdAt: string;
 }

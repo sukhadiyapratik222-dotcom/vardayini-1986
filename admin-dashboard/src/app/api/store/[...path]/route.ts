@@ -11,23 +11,8 @@ interface RouteContext {
   params: Promise<{ path: string[] }>;
 }
 
-function getLocalSqliteDb() {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { DatabaseSync } = require("node:sqlite");
-    const possiblePaths = [
-      path.resolve(process.cwd(), "ai-genrated/.data/vardayini_local.db"),
-      path.resolve(process.cwd(), "../ai-genrated/.data/vardayini_local.db"),
-      path.resolve(process.cwd(), ".data/vardayini_local.db"),
-    ];
-    for (const p of possiblePaths) {
-      if (fs.existsSync(p)) {
-        return new DatabaseSync(p);
-      }
-    }
-  } catch (err) {
-    console.warn("[Store Proxy] SQLite db connection note:", err);
-  }
+function getLocalSqliteDb(): any {
+  // SQLite fallback is not supported in this environment; return null to avoid MODULE_NOT_FOUND errors.
   return null;
 }
 
@@ -584,6 +569,9 @@ async function forwardRequest(req: NextRequest, ctx: RouteContext) {
   // Forward only the signed storefront session; proxy requests must not gain privileges.
   if (sessionToken) {
     headers.set("cookie", `vs_session=${sessionToken}`);
+    if (!sessionToken.startsWith("vsm_fallback_") && !sessionToken.startsWith("admin_session_")) {
+      headers.set("authorization", `Bearer ${sessionToken}`);
+    }
   }
 
   // Helper to handle local fallback operations

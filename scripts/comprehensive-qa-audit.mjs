@@ -4,7 +4,6 @@ import path from "node:path";
 
 const STORE_BASE = "http://127.0.0.1:9449";
 const ADMIN_BASE = "http://127.0.0.1:3001";
-const ADMIN_KEY = "vsm_admin_secret_key_2026_secured";
 
 // Low-level HTTP request helper
 function rawRequest(url, options = {}) {

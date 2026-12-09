@@ -141,7 +141,7 @@ export function MobileManagementTab({ config, onRefresh }: MobileManagementTabPr
       description:
         "Confused about what to pick for your celebrations or palate? Take our 30-second quiz to discover your ideal sweet match!",
       buttonText: "Start Quiz",
-      buttonLink: "/find-your-sweet",
+      buttonLink: "/find-your-mithai",
     },
     outletsSection: {
       enabled: true,

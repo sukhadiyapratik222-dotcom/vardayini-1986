@@ -1971,6 +1971,7 @@ function OtpReportView({
         o.id.toLowerCase().includes(q) ||
         o.phone.includes(q) ||
         o.purpose.toLowerCase().includes(q) ||
+        o.gateway.toLowerCase().includes(q) ||
         o.status.toLowerCase().includes(q)
     );
   }, [otps, searchQuery]);
@@ -1985,7 +1986,7 @@ function OtpReportView({
       <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 className="font-bold text-base text-slate-800">Two-Factor & Checkout OTP Verification Logs</h3>
-          <p className="text-xs text-slate-500 mt-0.5">DLT authenticated SMS gateway dispatch status from database</p>
+          <p className="text-xs text-slate-500 mt-0.5">Live Fast2SMS OTP dispatch &amp; verification logs from database</p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
           <input
@@ -2053,6 +2054,10 @@ function OtpReportView({
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                         o.status === "Verified"
                           ? "bg-emerald-100 text-emerald-800"
+                          : o.status === "Failed"
+                          ? "bg-rose-100 text-rose-800"
+                          : o.status === "Expired" || o.status === "Superseded"
+                          ? "bg-slate-100 text-slate-600"
                           : "bg-amber-100 text-amber-800"
                       }`}
                     >
