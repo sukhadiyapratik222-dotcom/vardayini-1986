@@ -28,6 +28,28 @@ export function StoreBrandingTab({
 }: StoreBrandingTabProps) {
   // Logo State
   const [logoType, setLogoType] = useState<"crest" | "image">(config?.logo?.type ?? "crest");
+  const [dbSyncing, setDbSyncing] = useState(false);
+  const [dbScanResult, setDbScanResult] = useState<{
+    scannedAt: string;
+    newlyTagged: number;
+    counts: { products: number; categories: number; orders: number; customers: number; pages: number; stores: number };
+  } | null>(null);
+
+  const handleDbSync = async () => {
+    try {
+      setDbSyncing(true);
+      const res = await api.syncDatabase();
+      setDbScanResult(res);
+      await onRefresh();
+      toast.success(
+        `✓ DB scanned & synced: ${res.counts.products} products, ${res.counts.categories} categories, ${res.counts.orders} orders.`
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to scan & sync database");
+    } finally {
+      setDbSyncing(false);
+    }
+  };
   const [crestLetter, setCrestLetter] = useState(config?.logo?.crestLetter ?? "વ");
   const [crestBgColor, setCrestBgColor] = useState(config?.logo?.crestBgColor ?? "#0b2f8a");
   const [crestBorderColor, setCrestBorderColor] = useState(config?.logo?.crestBorderColor ?? "#dfb755");
@@ -176,6 +198,47 @@ export function StoreBrandingTab({
             Refresh
           </button>
         </div>
+      </div>
+
+      {/* Database Sync & Catalog Scanner */}
+      <div className="p-5 rounded-2xl bg-white border border-[#0b2f8a]/15 shadow-sm space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-bold text-[#182230] flex items-center gap-2">
+              <span>🗄️</span>
+              <span>Database Sync &amp; Scanner</span>
+            </h3>
+            <p className="text-xs text-[#5e6d82] mt-0.5">
+              Scan your live database after adding or removing products, categories, or pages so Admin stays synchronized.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleDbSync}
+            disabled={dbSyncing}
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-[#0b2f8a] hover:bg-[#071c54] text-white shadow-sm transition cursor-pointer disabled:opacity-50 shrink-0"
+          >
+            {dbSyncing ? "Scanning Database..." : "🔄 Sync & Scan DB"}
+          </button>
+        </div>
+
+        {dbScanResult && (
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-2 border-t border-slate-100 text-center">
+            {[
+              { label: "Products", val: dbScanResult.counts.products },
+              { label: "Categories", val: dbScanResult.counts.categories },
+              { label: "Orders", val: dbScanResult.counts.orders },
+              { label: "Customers", val: dbScanResult.counts.customers },
+              { label: "CMS Pages", val: dbScanResult.counts.pages },
+              { label: "Stores", val: dbScanResult.counts.stores },
+            ].map((stat) => (
+              <div key={stat.label} className="rounded-xl bg-slate-50 border border-slate-200/80 p-2">
+                <p className="text-[10px] font-bold uppercase text-slate-500">{stat.label}</p>
+                <p className="text-sm font-extrabold text-[#0b2f8a]">{stat.val}</p>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Header */}

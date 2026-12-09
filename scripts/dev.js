@@ -122,15 +122,39 @@ async function ensureMongoStarted() {
 }
 
 function startProcess(name, dir, colorCode) {
-  const proc = spawn(npmCmd, ["run", "dev"], {
-    cwd: path.resolve(__dirname, "..", dir),
-    stdio: "pipe",
-    shell: isWin,
-    env: {
-      ...process.env,
-      FORCE_COLOR: "1",
-      MONGODB_URI: process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/vardayini_sweets",
-    },
+  const targetDir = path.resolve(__dirname, "..", dir);
+  if (!fs.existsSync(path.join(targetDir, "package.json"))) {
+    console.warn(`\x1b[33m[${name}] Skipping: package.json not found in ${targetDir}\x1b[0m`);
+    return null;
+  }
+
+  // Invoke npm-cli.js via process.execPath directly so Windows never needs cmd.exe (avoids ENOENT)
+  const npmCli = path.join(path.dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js");
+  const useNodeNpm = fs.existsSync(npmCli);
+  const proc = useNodeNpm
+    ? spawn(process.execPath, [npmCli, "run", "dev"], {
+        cwd: targetDir,
+        stdio: "pipe",
+        shell: false,
+        env: {
+          ...process.env,
+          FORCE_COLOR: "1",
+          MONGODB_URI: process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/vardayini_sweets",
+        },
+      })
+    : spawn(npmCmd, ["run", "dev"], {
+        cwd: targetDir,
+        stdio: "pipe",
+        shell: isWin,
+        env: {
+          ...process.env,
+          FORCE_COLOR: "1",
+          MONGODB_URI: process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/vardayini_sweets",
+        },
+      });
+
+  proc.on("error", (err) => {
+    console.error(`\x1b[31m[${name}] Failed to start: ${err.message}\x1b[0m`);
   });
 
   const prefix = `\x1b[${colorCode}m[${name}]\x1b[0m `;
@@ -167,7 +191,7 @@ async function bootstrap() {
   killPortProcess(9449);
   killPortProcess(3001);
   await ensureMongoStarted();
-  store = startProcess("STORE:9449", "ai-genrated", "32"); // green
+  store = startProcess("STORE:9449", "vardayini-sweet", "32"); // green
   admin = startProcess("ADMIN:3001", "admin-dashboard", "35"); // magenta
 }
 

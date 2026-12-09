@@ -976,6 +976,27 @@ export const api = {
     }
   },
 
+  // Scan & synchronize live database counts and newly added/removed items
+  async syncDatabase(): Promise<{
+    success: boolean;
+    scannedAt: string;
+    newlyTagged: number;
+    counts: {
+      products: number;
+      categories: number;
+      orders: number;
+      customers: number;
+      pages: number;
+      stores: number;
+    };
+  }> {
+    const res = await fetch("/api/db-sync", {
+      method: "POST",
+      cache: "no-store",
+    });
+    return handleResponse(res, "Failed to scan & sync database");
+  },
+
   // UI Configuration
   async getUiConfig(): Promise<UiConfig> {
     const res = await fetch(`${PROXY_BASE}/api/ui-config`, {
