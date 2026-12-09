@@ -5,6 +5,11 @@ const os = require("os");
 const fs = require("fs");
 
 const isWin = process.platform === "win32";
+const npmCliPath = path.join(
+  path.dirname(process.execPath),
+  isWin ? "node_modules/npm/bin/npm-cli.js" : "../lib/node_modules/npm/bin/npm-cli.js"
+);
+const useNodeNpmCli = fs.existsSync(npmCliPath);
 const npmCmd = isWin ? "npm.cmd" : "npm";
 
 console.log("\x1b[36m%s\x1b[0m", "=======================================================");
@@ -121,11 +126,16 @@ async function ensureMongoStarted() {
   }
 }
 
-function startProcess(name, dir, colorCode) {
-  const proc = spawn(npmCmd, ["run", "dev"], {
-    cwd: path.resolve(__dirname, "..", dir),
+function startProcess(name, dir, colorCode, nextArgs) {
+  const cwd = path.resolve(__dirname, "..", dir);
+  const nextBin = path.join(cwd, "node_modules", "next", "dist", "bin", "next");
+  const useNextBin = Array.isArray(nextArgs) && fs.existsSync(nextBin);
+  const command = useNextBin ? process.execPath : useNodeNpmCli ? process.execPath : npmCmd;
+  const args = useNextBin ? [nextBin, ...nextArgs] : useNodeNpmCli ? [npmCliPath, "run", "dev"] : ["run", "dev"];
+  const proc = spawn(command, args, {
+    cwd,
     stdio: "pipe",
-    shell: isWin,
+    shell: false,
     env: {
       ...process.env,
       FORCE_COLOR: "1",
@@ -134,6 +144,10 @@ function startProcess(name, dir, colorCode) {
   });
 
   const prefix = `\x1b[${colorCode}m[${name}]\x1b[0m `;
+
+  proc.on("error", (err) => {
+    console.error(`${prefix}\x1b[31mFailed to start: ${err.message}\x1b[0m`);
+  });
 
   proc.stdout.on("data", (data) => {
     const lines = data.toString().split(/\r?\n/);
@@ -167,8 +181,8 @@ async function bootstrap() {
   killPortProcess(9449);
   killPortProcess(3001);
   await ensureMongoStarted();
-  store = startProcess("STORE:9449", "ai-genrated", "32"); // green
-  admin = startProcess("ADMIN:3001", "admin-dashboard", "35"); // magenta
+  store = startProcess("STORE:9449", "vardayini-sweet", "32", ["dev", "--webpack", "-p", "9449"]); // green
+  admin = startProcess("ADMIN:3001", "admin-dashboard", "35", ["dev", "-p", "3001"]); // magenta
 }
 
 function cleanup() {

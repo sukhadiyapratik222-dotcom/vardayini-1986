@@ -1,0 +1,14 @@
+# Vardayini Sweet Mart
+
+> Authentic Gujarati Mithai, Farsan, Dry Fruit Sweets & Festive Gift Hampers — handcrafted in Kalol, Gujarat since 1986 with 100% Shuddh Desi Ghee.
+
+## Key Pages
+- [Home](https://vardaynisweet.com/): Featured sweets, customer bestsellers, weekly slogan, and festive collections.
+- [Shop Catalog](https://vardaynisweet.com/shop): Browse all mithai, farsan, dry fruit boxes, and snacks.
+- [New Products](https://vardaynisweet.com/new-products): Latest 2026 seasonal and artisanal launches.
+- [Our Story](https://vardaynisweet.com/our-story): Heritage of Vardayini Sweet Mart in Kalol.
+- [Taste Quiz](https://vardaynisweet.com/taste-quiz): Find personalized sweet recommendations.
+- [Stores & Outlets](https://vardaynisweet.com/stores): Store locations, pickup hours, and directions.
+- [Contact Us](https://vardaynisweet.com/contact): Customer support and bulk/festive inquiries.
+- [My Account & Orders](https://vardaynisweet.com/account): Order history, tracking, and saved addresses.
+- [Cart](https://vardaynisweet.com/cart): Review items and proceed to checkout.

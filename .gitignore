@@ -41,3 +41,5 @@ stitch_fake_account_detection_ui*
 # Accidental nested directories
 ai-genrated/admin-dashboard/
 ai-genrated/ai-genrated/
+.env.example
+app
