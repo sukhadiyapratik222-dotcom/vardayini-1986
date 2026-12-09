@@ -510,12 +510,12 @@ export function LuxuryBestsellersSection({
                       </h3>
                     </Link>
 
-                    <div className="flex items-center justify-between gap-1 mt-1">
-                      <span className="text-[10px] font-semibold text-white/75 bg-white/10 px-2 py-0.5 rounded-full">
+                    <div className="flex items-center justify-between gap-1 mt-1.5">
+                      <span className="text-xs font-semibold text-white/95 bg-black/25 px-2 py-0.5 rounded-full">
                         {item.weight || "500g"}
                       </span>
                       {discountPct > 0 && (
-                        <span className="text-[9.5px] font-extrabold text-emerald-200 bg-emerald-500/25 border border-emerald-400/30 px-1.5 py-0.5 rounded-full">
+                        <span className="text-xs font-extrabold text-emerald-100 bg-emerald-900/60 border border-emerald-300/40 px-2 py-0.5 rounded-full">
                           {discountPct}% OFF
                         </span>
                       )}
@@ -528,14 +528,14 @@ export function LuxuryBestsellersSection({
                           {formatInr(item.price)}
                         </span>
                         {item.originalPrice > item.price && (
-                          <span className="text-[11px] text-white/60 line-through">
+                          <span className="text-xs text-white/85 line-through">
                             {formatInr(item.originalPrice)}
                           </span>
                         )}
                       </div>
 
                       {item.rating != null && item.rating > 0 && item.reviewsCount > 0 && (
-                        <div className="flex items-center gap-1 text-[11px] font-bold text-[#f5c518]">
+                        <div className="flex items-center gap-1 text-xs font-bold text-[#fde047]">
                           <span>★</span>
                           <span>{item.rating.toFixed(1)}</span>
                         </div>
@@ -550,7 +550,7 @@ export function LuxuryBestsellersSection({
                       whileTap={{ scale: 0.96 }}
                       onClick={(e) => handleAddToCart(item, e)}
                       disabled={isAdding}
-                      className="gold-shimmer-btn w-full rounded-full py-2 px-3 text-[11px] font-bold uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-1 cursor-pointer shadow-lg bg-[#140638] text-white hover:bg-[#200b54] border border-[#dfb755]/40 hover:border-[#dfb755]"
+                      className="gold-shimmer-btn w-full rounded-full py-2.5 px-3 text-xs font-bold uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-1 cursor-pointer shadow-lg bg-[#140638] text-white hover:bg-[#200b54] border border-[#dfb755]/40 hover:border-[#dfb755]"
                     >
                       {isAdding ? (
                         <span>Adding...</span>

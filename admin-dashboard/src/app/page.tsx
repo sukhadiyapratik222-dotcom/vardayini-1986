@@ -46,12 +46,16 @@ import { CulinaryPillarsTab } from "@/components/culinary-pillars-tab";
 import { NewLaunchTab } from "@/components/new-launch-tab";
 import { WeeklySlogansTab } from "@/components/weekly-slogans-tab";
 import { MobileManagementTab } from "@/components/mobile-management-tab";
+import { HomepageStudioTab } from "@/components/homepage-studio-tab";
 import ReturnsTab from "@/components/returns-tab";
+import { PaymentsTab } from "@/components/payments-tab";
 
 export type TabId =
   | "overview"
+  | "payments"
   | "settings"
   | "mobile-management"
+  | "homepage-studio"
   | "weekly-slogans"
   | "festivals"
   | "taste-quiz"
@@ -142,7 +146,7 @@ function AccessRestrictedCard({
         )}
       </div>
       <p className="text-[11px] text-gray-400 mt-4">
-        To request access, please contact the Super Admin (pratik222@gmail.com).
+        To request access, please contact the Super Admin (sukhadiyapratik222@gmail.com).
       </p>
     </div>
   );
@@ -201,6 +205,16 @@ export default function AdminDashboardPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [currentUser, setCurrentUser] = useState<AdminUser | null>(null);
   const [loginEmail, setLoginEmail] = useState("");
+  const [showOtpReset, setShowOtpReset] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetOtpSent, setResetOtpSent] = useState(false);
+  const [resetRequiresDualOtp, setResetRequiresDualOtp] = useState(false);
+  const [resetOtp, setResetOtp] = useState("");
+  const [resetEmailOtp, setResetEmailOtp] = useState("");
+  const [resetOtpProof, setResetOtpProof] = useState("");
+  const [resetNewPassword, setResetNewPassword] = useState("");
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetFeedback, setResetFeedback] = useState<string | null>(null);
   const [loginPassword, setLoginPassword] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -974,6 +988,12 @@ export default function AdminDashboardPage() {
       badge: orders.filter((o) => o.status === "pending").length || undefined,
     },
     {
+      id: "payments",
+      label: "Payments",
+      icon: "💳",
+      badge: "Sync",
+    },
+    {
       id: "pickups",
       label: "Store Pickups",
       icon: "🏪",
@@ -1000,10 +1020,10 @@ export default function AdminDashboardPage() {
 
   const marketingAndApps = useMemo<{ id: TabId; label: string; icon: string; badge?: string }[]>(() => [
     {
-      id: "mobile-management",
-      label: "Mobile Management",
-      icon: "📱",
-      badge: "App Studio",
+      id: "homepage-studio",
+      label: "Homepage Studio",
+      icon: "🎨",
+      badge: "2 Templates",
     },
     {
       id: "sms-wallet",
@@ -1219,6 +1239,166 @@ export default function AdminDashboardPage() {
               </button>
 
               <div className="pt-1 text-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowOtpReset((prev) => !prev);
+                    setResetFeedback(null);
+                    if (!resetEmail && loginEmail) setResetEmail(loginEmail);
+                  }}
+                  className="text-xs font-semibold text-[#0b2f8a] hover:underline mb-2"
+                >
+                  {showOtpReset
+                    ? "Back to Sign In"
+                    : "Forgot / Change Admin Password via OTP (Pratik Sukhadiya · ••••••9329)"}
+                </button>
+              </div>
+
+              {showOtpReset && (
+                <div className="p-3.5 rounded-xl border border-[#0b2f8a]/15 bg-[#0b2f8a]/5 space-y-2.5 text-xs">
+                  <p className="font-bold text-[#0b2f8a]">
+                    Admin Password Reset · Pratik Sukhadiya (••••••9329)
+                  </p>
+                  <p className="text-[11px] text-slate-600">
+                    Admin IDs verify with Mobile OTP (••••••9329). Super Admin requires both Email OTP and Mobile OTP.
+                  </p>
+                  {resetFeedback && (
+                    <p className="text-[11px] font-medium text-slate-700 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                      {resetFeedback}
+                    </p>
+                  )}
+                  <input
+                    type="email"
+                    placeholder="Admin or Super Admin Email ID"
+                    value={resetEmail}
+                    onChange={(e) => setResetEmail(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800"
+                  />
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      readOnly
+                      aria-label="Authorized owner masked mobile"
+                      value="Pratik Sukhadiya · ••••••9329"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-100 text-slate-700 font-mono"
+                    />
+                    <button
+                      type="button"
+                      disabled={resetLoading}
+                      onClick={async () => {
+                        const targetEmail = (resetEmail || loginEmail).trim().toLowerCase();
+                        if (!targetEmail) {
+                          setResetFeedback("Please enter your Admin or Super Admin Email ID.");
+                          return;
+                        }
+                        setResetLoading(true);
+                        setResetFeedback(null);
+                        try {
+                          const res = await fetch("/api/store/api/auth/admin-reset-otp", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              action: "send",
+                              useAuthorizedOwner: true,
+                              email: targetEmail,
+                            }),
+                          });
+                          const data = await res.json();
+                          if (!res.ok || !data?.success) {
+                            setResetFeedback(data?.error || "Failed to send OTP.");
+                          } else {
+                            setResetOtpSent(true);
+                            setResetRequiresDualOtp(Boolean(data.requiresDualOtp));
+                            if (data.otpProof) setResetOtpProof(data.otpProof);
+                            setResetFeedback(
+                              data.message ||
+                                "OTP sent to ••••••9329. Enter OTP and new password below."
+                            );
+                          }
+                        } catch {
+                          setResetFeedback("Could not reach storefront server.");
+                        } finally {
+                          setResetLoading(false);
+                        }
+                      }}
+                      className="shrink-0 px-3 py-2 rounded-lg bg-[#0b2f8a] text-white font-bold disabled:opacity-50"
+                    >
+                      {resetOtpSent ? "Resend OTP" : "Send OTP"}
+                    </button>
+                  </div>
+                  {resetOtpSent && (
+                    <div className="space-y-2">
+                      <input
+                        type="text"
+                        placeholder="Enter Mobile OTP (••••••9329)"
+                        value={resetOtp}
+                        onChange={(e) => setResetOtp(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                      />
+                      {resetRequiresDualOtp && (
+                        <input
+                          type="text"
+                          placeholder="Enter Email OTP (Super Admin Dual Verification)"
+                          value={resetEmailOtp}
+                          onChange={(e) => setResetEmailOtp(e.target.value)}
+                          className="w-full px-3 py-2 rounded-lg border border-amber-400 bg-amber-50/40"
+                        />
+                      )}
+                      <input
+                        type="password"
+                        placeholder="New Password (min 8 characters)"
+                        value={resetNewPassword}
+                        onChange={(e) => setResetNewPassword(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                      />
+                      <button
+                        type="button"
+                        disabled={resetLoading}
+                        onClick={async () => {
+                          const targetEmail = (resetEmail || loginEmail).trim().toLowerCase();
+                          setResetLoading(true);
+                          setResetFeedback(null);
+                          try {
+                            const res = await fetch("/api/store/api/auth/admin-reset-otp", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({
+                                action: "reset",
+                                useAuthorizedOwner: true,
+                                email: targetEmail,
+                                otp: resetOtp,
+                                emailOtp: resetRequiresDualOtp ? resetEmailOtp : undefined,
+                                otpProof: resetOtpProof,
+                                newPassword: resetNewPassword,
+                              }),
+                            });
+                            const data = await res.json();
+                            if (!res.ok || !data?.success) {
+                              setResetFeedback(data?.error || "Failed to reset password.");
+                            } else {
+                              setResetFeedback(data.message || "Password updated! You can now sign in.");
+                              setResetOtpSent(false);
+                              setResetRequiresDualOtp(false);
+                              setResetOtp("");
+                              setResetEmailOtp("");
+                              setResetNewPassword("");
+                            }
+                          } catch {
+                            setResetFeedback("Could not reach storefront server.");
+                          } finally {
+                            setResetLoading(false);
+                          }
+                        }}
+                        className="w-full py-2 rounded-lg bg-emerald-600 text-white font-bold disabled:opacity-50"
+                      >
+                        Verify OTP &amp; Change Password
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="pt-1 text-center">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px] text-slate-600 font-medium">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                   Store API: <strong className="text-[#0b2f8a] font-semibold">{getPublicStoreUrl()}</strong>
@@ -1261,8 +1441,8 @@ export default function AdminDashboardPage() {
       />
 
       {/* Top Brand Announcement Banner matching Storefront */}
-      <header className="bg-[#0b2f8a] text-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 text-xs">
+      <header className="sticky top-0 z-40 w-full bg-[#0b2f8a] text-white">
+        <div className="w-full flex items-center justify-between gap-4 px-5 py-1.5 text-xs">
           <p className="hidden sm:block text-white/80">
             Kalol · Established 1986 · 100% Shuddh Desi Ghee
           </p>
@@ -1353,18 +1533,18 @@ export default function AdminDashboardPage() {
               <div className="mt-3 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between text-xs">
                 <div className="min-w-0 pr-2">
                   <div className="flex items-center gap-1.5">
-                    <span className={`w-2 h-2 rounded-full shrink-0 ${currentUser?.role === "super_admin" || currentUser?.email === "pratik222@gmail.com" ? "bg-amber-500 animate-pulse" : "bg-emerald-500"}`}></span>
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${currentUser?.role === "super_admin" || currentUser?.email === "sukhadiyapratik222@gmail.com" ? "bg-amber-500 animate-pulse" : "bg-emerald-500"}`}></span>
                     <span className="font-bold text-[#0b2f8a] text-[11px] truncate">
                       {currentUser?.name || "Pratik Sukhadiya"}
                     </span>
-                    {(currentUser?.role === "super_admin" || currentUser?.email === "pratik222@gmail.com") && (
+                    {(currentUser?.role === "super_admin" || currentUser?.email === "sukhadiyapratik222@gmail.com") && (
                       <span className="px-1.5 py-0.2 rounded text-[8px] font-extrabold uppercase bg-gradient-to-r from-amber-500 to-amber-700 text-white shadow-xs">
                         👑 Super Admin
                       </span>
                     )}
                   </div>
                   <span className="block text-[10px] text-[#5e6d82] truncate">
-                    {currentUser?.email || "pratik222@gmail.com"}
+                    {currentUser?.email || "sukhadiyapratik222@gmail.com"}
                   </span>
                 </div>
                 <button
@@ -1965,7 +2145,7 @@ export default function AdminDashboardPage() {
               <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
                 <div
                   className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50/60 border border-amber-200/90 shadow-2xs hover:shadow-xs transition select-none"
-                  title={`Logged in as ${currentUser?.name || "Pratik Sukhadiya (Super Admin)"} (${currentUser?.role === "super_admin" || currentUser?.email === "pratik222@gmail.com" ? "Super Admin" : "Admin"})`}
+                  title={`Logged in as ${currentUser?.name || "Pratik Sukhadiya (Super Admin)"} (${currentUser?.role === "super_admin" || currentUser?.email === "sukhadiyapratik222@gmail.com" ? "Super Admin" : "Admin"})`}
                 >
                   <div className="relative">
                     <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#0b2f8a] to-[#2563eb] text-white flex items-center justify-center font-black text-xs shadow-xs">
@@ -1978,7 +2158,7 @@ export default function AdminDashboardPage() {
                             .toUpperCase()
                         : "PS"}
                     </div>
-                    {(currentUser?.role === "super_admin" || currentUser?.email === "pratik222@gmail.com") && (
+                    {(currentUser?.role === "super_admin" || currentUser?.email === "sukhadiyapratik222@gmail.com") && (
                       <span className="absolute -top-1.5 -right-1.5 text-xs drop-shadow-sm select-none" title="Super Admin Crown">
                         👑
                       </span>
@@ -1990,14 +2170,14 @@ export default function AdminDashboardPage() {
                       <span className="font-extrabold text-[#071c54] text-xs truncate">
                         {currentUser?.name || "Pratik Sukhadiya"}
                       </span>
-                      {(currentUser?.role === "super_admin" || currentUser?.email === "pratik222@gmail.com") && (
+                      {(currentUser?.role === "super_admin" || currentUser?.email === "sukhadiyapratik222@gmail.com") && (
                         <span className="shrink-0 px-1 py-0.2 rounded text-[8px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-700 text-white shadow-2xs">
                           Super
                         </span>
                       )}
                     </div>
                     <span className="text-[10px] text-[#5e6d82] truncate">
-                      {currentUser?.email || "pratik222@gmail.com"}
+                      {currentUser?.email || "sukhadiyapratik222@gmail.com"}
                     </span>
                   </div>
                 </div>
@@ -2340,6 +2520,8 @@ export default function AdminDashboardPage() {
                 )
               )}
 
+              {activeTab === "homepage-studio" && <HomepageStudioTab />}
+
               {activeTab === "mobile-management" && (
                 isModulePermitted("mobile-management") ? (
                   <MobileManagementTab config={config} onRefresh={loadData} />
@@ -2485,6 +2667,10 @@ export default function AdminDashboardPage() {
                 ) : (
                   <AccessRestrictedCard moduleName="Orders Desk" currentUser={currentUser} />
                 )
+              )}
+
+              {activeTab === "payments" && (
+                <PaymentsTab />
               )}
 
               {activeTab === "pickups" && (

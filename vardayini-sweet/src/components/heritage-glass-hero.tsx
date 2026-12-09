@@ -479,19 +479,19 @@ export function HeritageGlassHero({ onOpenPincodeModal }: HeritageGlassHeroProps
             </div>
 
             <div className="relative z-10 max-w-[190px] sm:max-w-[220px]">
-              <div className="inline-block bg-[#f5c518]/20 text-[#f5c518] text-[8.5px] font-bold px-2 py-0.5 rounded-full border border-[#f5c518]/30 mb-1 tracking-wider">
+              <div className="inline-block bg-[#f5c518]/25 text-[#fde047] text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full border border-[#f5c518]/40 mb-1 tracking-wider">
                 FREE DELIVERY ABOVE ₹799
               </div>
               <h2 className="font-[family-name:var(--font-display)] text-sm sm:text-base font-bold text-white mb-0.5 group-hover:text-[#f5c518] transition-colors tracking-tight">
                 ORDER ONLINE
               </h2>
-              <p className="text-white/70 text-[9.5px] sm:text-[10.5px] font-medium mb-1.5 tracking-wide">
+              <p className="text-white/90 text-xs font-medium mb-1.5 tracking-wide">
                 FRESH SWEETS &amp; FARSAN
               </p>
             </div>
 
             <div className="relative z-10 pt-1">
-              <span className="inline-flex items-center gap-1 text-white font-semibold text-[10.5px] sm:text-[11.5px] group-hover:text-[#f5c518] transition-colors">
+              <span className="inline-flex items-center gap-1 text-white font-semibold text-xs group-hover:text-[#f5c518] transition-colors">
                 <span>Explore Sweets</span>
                 <span className="flex items-center -space-x-1">
                   <ArrowRightIcon className="w-2.5 h-2.5 group-hover:translate-x-1 transition-transform duration-200" />
@@ -519,19 +519,19 @@ export function HeritageGlassHero({ onOpenPincodeModal }: HeritageGlassHeroProps
             </div>
 
             <div className="relative z-10 max-w-[190px] sm:max-w-[220px]">
-              <div className="inline-block bg-[#f5c518]/20 text-[#f5c518] text-[8.5px] font-bold px-2 py-0.5 rounded-full border border-[#f5c518]/30 mb-1 tracking-wider">
+              <div className="inline-block bg-[#f5c518]/25 text-[#fde047] text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full border border-[#f5c518]/40 mb-1 tracking-wider">
                 UPTO 15% OFF
               </div>
               <h2 className="font-[family-name:var(--font-display)] text-sm sm:text-base font-bold text-white mb-0.5 group-hover:text-[#f5c518] transition-colors tracking-tight">
                 GIFT HAMPERS
               </h2>
-              <p className="text-white/70 text-[9.5px] sm:text-[10.5px] font-medium mb-1.5 tracking-wide">
+              <p className="text-white/90 text-xs font-medium mb-1.5 tracking-wide">
                 FESTIVE &amp; CORPORATE BOXES
               </p>
             </div>
 
             <div className="relative z-10 pt-1">
-              <span className="inline-flex items-center gap-1 text-white font-semibold text-[10.5px] sm:text-[11.5px] group-hover:text-[#f5c518] transition-colors">
+              <span className="inline-flex items-center gap-1 text-white font-semibold text-xs group-hover:text-[#f5c518] transition-colors">
                 <span>Explore Hampers</span>
                 <span className="flex items-center -space-x-1">
                   <ArrowRightIcon className="w-2.5 h-2.5 group-hover:translate-x-1 transition-transform duration-200" />

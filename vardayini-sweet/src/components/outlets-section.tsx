@@ -489,6 +489,7 @@ export function OutletContactCard({ outlet }: OutletContactCardProps) {
                 src={outlet.image || "/images/shop.jpg"}
                 alt={`${outlet.name} storefront and live sweet counter`}
                 fill
+                sizes="(max-width: 1024px) 100vw, 42vw"
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
                 priority
               />
@@ -673,6 +674,7 @@ export function OutletContactCard({ outlet }: OutletContactCardProps) {
                   src={outlet.image || "/images/shop.jpg"}
                   alt={`${outlet.name} store photo`}
                   fill
+                  sizes="52px"
                   className="object-cover"
                 />
                 <span className="absolute bottom-0 right-0 bg-[#3b1e54] text-white px-1 py-0.5 rounded-tl text-[8px] leading-none font-bold">

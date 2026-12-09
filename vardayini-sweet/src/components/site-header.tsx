@@ -322,6 +322,60 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
     setSweetsDropdownOpen(false);
   }, [pathname]);
 
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const wasOpenRef = useRef(false);
+
+  // Mobile drawer keyboard navigation, Escape-to-close, focus trap & focus restoration
+  useEffect(() => {
+    if (!open) {
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false;
+        menuButtonRef.current?.focus();
+      }
+      return;
+    }
+
+    wasOpenRef.current = true;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const focusTimer = window.setTimeout(() => {
+      closeButtonRef.current?.focus();
+    }, 10);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+        return;
+      }
+      if (e.key === "Tab" && drawerRef.current) {
+        const focusables = drawerRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
   const isSweetsActive =
     pathname === "/shop" &&
     (currentSearch.includes("group=sweets") ||
@@ -374,7 +428,7 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
               <span className="text-[#dfb755]">·</span>
               <span className="text-[#dfb755] font-medium">100% Shuddh Desi Ghee</span>
             </p>
-            <div className="mx-auto sm:mx-0 text-center font-medium tracking-wide text-[#dfb755] text-[11px] sm:text-xs truncate px-1 flex items-center justify-center gap-1.5 min-w-0 max-w-full">
+            <div className="mx-auto sm:mx-0 text-center font-medium tracking-wide text-[#dfb755] text-xs truncate px-1 flex items-center justify-center gap-1.5 min-w-0 max-w-full">
               <span className="truncate">
                 {uiConfig.announcement?.text ||
                   "Free delivery on orders above ₹799 • Use code FESTIVE15 for 15% off orders above ₹999"}
@@ -440,7 +494,7 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
                 <span className="block font-[family-name:var(--font-display)] text-lg sm:text-2xl lg:text-3xl font-bold leading-none tracking-tight text-[#0b2f8a]">
                   {uiConfig.logo?.brandName || "VARDAYINI"}
                 </span>
-                <span className="text-[8.5px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.24em] text-[#b89130] block mt-0.5 truncate">
+                <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.24em] text-[#7a580c] block mt-0.5 truncate">
                   {uiConfig.logo?.brandSubtitle ||
                     `SWEET MART · ${uiConfig.storeInfo?.established || "1976"}`}
                 </span>
@@ -458,9 +512,9 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search sweets, kaju katli, farsan, dry fruits..."
-                  className="w-full rounded-full border border-slate-200 bg-white/90 pl-10 pr-24 py-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0b2f8a] focus:ring-2 focus:ring-[#0b2f8a]/15 focus:bg-white outline-none shadow-xs transition"
+                  className="w-full rounded-full border border-slate-200 bg-white/90 pl-10 pr-24 py-2.5 text-xs text-slate-800 placeholder:text-slate-600 focus:border-[#0b2f8a] focus:ring-2 focus:ring-[#0b2f8a]/15 focus:bg-white outline-none shadow-xs transition"
                 />
-                <SearchIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <SearchIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
                 <button
                   type="submit"
                   className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-[#0b2f8a] hover:bg-[#071c54] text-white px-3.5 py-1.5 text-xs font-semibold shadow-xs transition cursor-pointer"
@@ -485,7 +539,7 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
               <Link
                 href={user ? "/account" : "/login"}
                 aria-label={user ? "My Account" : "Login"}
-                className="inline-flex min-h-[38px] min-w-[38px] h-9 w-9 sm:min-h-[44px] sm:h-auto sm:w-auto items-center justify-center sm:justify-start gap-1.5 text-xs font-semibold text-slate-800 hover:text-[#0b2f8a] sm:px-3 sm:py-2 rounded-full border border-slate-200 sm:border-0 bg-white sm:bg-transparent hover:bg-slate-100 transition whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[44px] min-w-[44px] h-11 w-11 sm:h-auto sm:w-auto items-center justify-center sm:justify-start gap-1.5 text-xs font-semibold text-slate-800 hover:text-[#0b2f8a] sm:px-3 sm:py-2 rounded-full border border-slate-200 sm:border-0 bg-white sm:bg-transparent hover:bg-slate-100 transition whitespace-nowrap shrink-0"
               >
                 <UserSvgIcon className="h-4 w-4 text-slate-700" />
                 <span className="hidden sm:inline">{user ? user.name.split(" ")[0] : "Login"}</span>
@@ -521,22 +575,27 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
               {/* Cart Button */}
               <Link
                 href="/cart"
-                className="flex min-h-[38px] sm:min-h-[44px] items-center gap-1 sm:gap-2 rounded-full bg-[#0b2f8a] hover:bg-[#071c54] text-white px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs font-bold shadow-md shadow-[#0b2f8a]/20 transition whitespace-nowrap"
+                aria-label={`Cart (${count} items)`}
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 sm:gap-2 rounded-full bg-[#0b2f8a] hover:bg-[#071c54] text-white px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs font-bold shadow-md shadow-[#0b2f8a]/20 transition whitespace-nowrap"
               >
                 <BagIcon className="h-4 w-4 text-[#dfb755]" />
                 <span className="hidden sm:inline">Cart</span>
-                <span className="flex h-4.5 w-4.5 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-[#dfb755] text-[9.5px] sm:text-[10px] font-extrabold text-slate-950">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#dfb755] text-[10px] font-extrabold text-slate-950">
                   {count}
                 </span>
               </Link>
 
               {/* Mobile Menu Button */}
               <button
-                className="flex min-h-[38px] min-w-[38px] h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-800 lg:hidden hover:bg-slate-100 transition shrink-0 cursor-pointer"
+                ref={menuButtonRef}
+                type="button"
+                className="flex min-h-[44px] min-w-[44px] h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-800 lg:hidden hover:bg-slate-100 transition shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b2f8a]"
                 onClick={() => setOpen((v) => !v)}
                 aria-label="Toggle navigation menu"
+                aria-expanded={open}
+                aria-controls="mobile-navigation-drawer"
               >
-                {open ? <CloseIcon className="h-4.5 w-4.5 sm:h-5 sm:w-5" /> : <MenuIcon className="h-4.5 w-4.5 sm:h-5 sm:w-5" />}
+                {open ? <CloseIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
               </button>
             </div>
           </div>
@@ -779,7 +838,14 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
           />
 
           {/* Drawer Content */}
-          <div className="fixed inset-y-0 left-0 w-full max-w-sm bg-white shadow-2xl flex flex-col z-[70] animate-in slide-in-from-left duration-250">
+          <div
+            ref={drawerRef}
+            id="mobile-navigation-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation menu"
+            className="fixed inset-y-0 left-0 w-full max-w-sm bg-white shadow-2xl flex flex-col z-[70] animate-in slide-in-from-left duration-250"
+          >
             {/* Drawer Header */}
             <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-slate-200 bg-[#faf8f5]">
               <div className="flex items-center gap-2">
@@ -809,16 +875,17 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
                   <span className="block font-bold text-[#0b2f8a] text-sm leading-tight">
                     {uiConfig.logo?.brandName || "VARDAYINI"}
                   </span>
-                  <span className="text-[9px] font-semibold text-[#b89130] uppercase tracking-wider block">
+                  <span className="text-[10px] font-semibold text-[#7a580c] uppercase tracking-wider block">
                     {uiConfig.logo?.brandSubtitle ||
                       `SWEET MART · ${uiConfig.storeInfo?.established || "1976"}`}
                   </span>
                 </div>
               </div>
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={() => setOpen(false)}
-                className="min-h-[44px] min-w-[44px] h-11 w-11 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition cursor-pointer"
+                className="min-h-[44px] min-w-[44px] h-11 w-11 rounded-full flex items-center justify-center text-slate-700 hover:bg-slate-200 hover:text-slate-900 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b2f8a]"
                 aria-label="Close menu"
               >
                 <CloseIcon className="h-5 w-5" />
@@ -834,12 +901,12 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search sweets & farsan..."
-                  className="w-full rounded-full border border-slate-300 bg-slate-50 pl-8 pr-18 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#0b2f8a] focus:bg-white"
+                  className="w-full rounded-full border border-slate-300 bg-slate-50 pl-8 pr-18 py-2 text-xs text-slate-900 placeholder:text-slate-600 outline-none focus:border-[#0b2f8a] focus:bg-white"
                 />
-                <SearchIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                <SearchIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-600" />
                 <button
                   type="submit"
-                  className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-[#0b2f8a] text-white px-2.5 py-0.5 text-[10px] font-bold"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-[#0b2f8a] text-white px-3 py-1 text-xs font-bold"
                 >
                   Search
                 </button>
@@ -850,7 +917,7 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
                 <Link
                   href="/new-products"
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#dfb755]/20 border border-[#dfb755]/50 text-[#0b2f8a] font-bold text-[11px] hover:bg-[#dfb755]/30 transition"
+                  className="flex min-h-[44px] items-center justify-center gap-1 py-2 px-2 rounded-lg bg-[#dfb755]/25 border border-[#dfb755]/60 text-[#0b2f8a] font-bold text-xs hover:bg-[#dfb755]/35 transition"
                 >
                   <span>✨</span>
                   <span>New Launches</span>
@@ -858,7 +925,7 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
                 <Link
                   href="/festivals"
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#0b2f8a]/10 border border-[#0b2f8a]/20 text-[#0b2f8a] font-bold text-[11px] hover:bg-[#0b2f8a]/15 transition"
+                  className="flex min-h-[44px] items-center justify-center gap-1 py-2 px-2 rounded-lg bg-[#0b2f8a]/10 border border-[#0b2f8a]/25 text-[#0b2f8a] font-bold text-xs hover:bg-[#0b2f8a]/15 transition"
                 >
                   <span>🪔</span>
                   <span>Festive Season</span>
@@ -869,7 +936,7 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
               <div className="space-y-2.5">
                 {CATEGORY_GROUPS.map((group) => (
                   <div key={group.title} className="space-y-1">
-                    <h5 className="text-[10px] font-extrabold uppercase tracking-wider text-[#0b2f8a] pb-0.5 border-b border-slate-100">
+                    <h5 className="text-xs font-extrabold uppercase tracking-wider text-[#0b2f8a] pb-0.5 border-b border-slate-100">
                       <span>{group.title}</span>
                     </h5>
                     <div className="grid grid-cols-2 gap-1">
@@ -878,7 +945,7 @@ export function SiteHeader({ initialConfig }: SiteHeaderProps = {}) {
                           key={item.name}
                           href={item.href}
                           onClick={() => setOpen(false)}
-                          className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-slate-50/70 border border-slate-100 text-[11px] font-semibold text-slate-800 hover:bg-[#0b2f8a]/5 hover:text-[#0b2f8a] transition-colors min-w-0"
+                          className="flex min-h-[40px] items-center gap-1.5 px-2 py-1.5 rounded-lg bg-slate-50/70 border border-slate-200/70 text-xs font-semibold text-slate-800 hover:bg-[#0b2f8a]/5 hover:text-[#0b2f8a] transition-colors min-w-0"
                         >
                           <span className="shrink-0">{item.icon}</span>
                           <span className="truncate">{item.name}</span>

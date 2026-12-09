@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { UiConfig, api } from "@/lib/api";
+import { useEffect, useState } from "react";
+import { CustomerNotificationItem, UiConfig, api } from "@/lib/api";
 import { toast } from "@/lib/toast";
 
 interface AnnouncementsTabProps {
@@ -28,6 +28,58 @@ export function AnnouncementsTab({ config, onRefresh }: AnnouncementsTabProps) {
   const [promoActive, setPromoActive] = useState(config?.promotions?.isActive ?? true);
 
   const [saving, setSaving] = useState(false);
+
+  // Customer push/inbox notification broadcast
+  const [notifTitle, setNotifTitle] = useState("");
+  const [notifMessage, setNotifMessage] = useState("");
+  const [notifType, setNotifType] = useState<"promo" | "offer" | "system">("promo");
+  const [sendingNotif, setSendingNotif] = useState(false);
+  const [customerNotifs, setCustomerNotifs] = useState<CustomerNotificationItem[]>([]);
+
+  async function loadCustomerNotifs() {
+    try {
+      const res = await api.getCustomerNotifications();
+      setCustomerNotifs(res.notifications || []);
+    } catch {}
+  }
+
+  useEffect(() => {
+    loadCustomerNotifs();
+  }, []);
+
+  async function handleSendBroadcast(e: React.FormEvent) {
+    e.preventDefault();
+    if (!notifTitle.trim() || !notifMessage.trim()) {
+      toast.error("Please enter both notification title and message.");
+      return;
+    }
+    setSendingNotif(true);
+    try {
+      await api.sendCustomerNotification({
+        title: notifTitle.trim(),
+        message: notifMessage.trim(),
+        type: notifType,
+      });
+      toast.success("Broadcast notification published to Android & Website customers!");
+      setNotifTitle("");
+      setNotifMessage("");
+      loadCustomerNotifs();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to publish notification.");
+    } finally {
+      setSendingNotif(false);
+    }
+  }
+
+  async function handleDeleteBroadcast(id: number) {
+    try {
+      await api.deleteCustomerNotification(id);
+      setCustomerNotifs((prev) => prev.filter((n) => n.id !== id));
+      toast.success("Notification removed.");
+    } catch {
+      toast.error("Failed to remove notification.");
+    }
+  }
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -244,6 +296,89 @@ export function AnnouncementsTab({ config, onRefresh }: AnnouncementsTabProps) {
             {saving ? "Saving Changes..." : "Save Announcement Settings"}
           </button>
         </div>
+      </form>
+
+      {/* Customer App & Website Notification Broadcast */}
+      <form onSubmit={handleSendBroadcast} className="p-6 rounded-2xl bg-white border border-[#0b2f8a]/10 shadow-sm space-y-5">
+        <div className="pb-3 border-b border-[#0b2f8a]/10">
+          <h3 className="text-base font-bold text-[#0b2f8a]">🔔 Broadcast Notification to Customers</h3>
+          <p className="text-xs text-[#5e6d82]">
+            Send instant offer alerts, fresh batch announcements, or festival notices directly to the Android app & website inbox.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="md:col-span-2">
+            <label className="block text-xs font-semibold text-[#182230] mb-1.5">Notification Title</label>
+            <input
+              type="text"
+              value={notifTitle}
+              onChange={(e) => setNotifTitle(e.target.value)}
+              placeholder="Fresh Kesar Malai Penda Batch Out Now!"
+              className="w-full text-xs rounded-xl bg-white border border-[#0b2f8a]/15 p-3 text-[#182230] focus:border-[#0b2f8a] outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#182230] mb-1.5">Category</label>
+            <select
+              value={notifType}
+              onChange={(e) => setNotifType(e.target.value as any)}
+              className="w-full text-xs rounded-xl bg-white border border-[#0b2f8a]/15 p-3 text-[#182230] focus:border-[#0b2f8a] outline-none"
+            >
+              <option value="promo">Festive Promo</option>
+              <option value="offer">Special Discount</option>
+              <option value="system">Store Update</option>
+            </select>
+          </div>
+          <div className="md:col-span-3">
+            <label className="block text-xs font-semibold text-[#182230] mb-1.5">Message Body</label>
+            <textarea
+              rows={2}
+              value={notifMessage}
+              onChange={(e) => setNotifMessage(e.target.value)}
+              placeholder="Enjoy 15% OFF on pure desi ghee hampers today with code FESTIVE15."
+              className="w-full text-xs rounded-xl bg-white border border-[#0b2f8a]/15 p-3 text-[#182230] focus:border-[#0b2f8a] outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={sendingNotif}
+            className="px-6 py-2.5 rounded-xl font-bold text-xs bg-[#0b2f8a] text-white hover:bg-[#071c54] transition"
+          >
+            {sendingNotif ? "Publishing..." : "Send Notification to Customers"}
+          </button>
+        </div>
+
+        {customerNotifs.length > 0 && (
+          <div className="pt-4 border-t border-slate-100 space-y-2">
+            <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider">Recent Sent Notifications</h4>
+            <div className="divide-y divide-slate-100 max-h-56 overflow-y-auto">
+              {customerNotifs.slice(0, 10).map((n) => (
+                <div key={n.id} className="py-2.5 flex items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-[#0b2f8a]">{n.title}</span>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                        {n.isBroadcast ? "Broadcast" : `Order ${n.orderNumber || ""}`}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600 mt-0.5">{n.message}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteBroadcast(n.id)}
+                    className="text-xs text-rose-600 hover:underline shrink-0"
+                  >
+                    Delete
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </form>
     </div>
   );

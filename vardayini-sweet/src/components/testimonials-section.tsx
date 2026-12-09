@@ -246,7 +246,7 @@ export function TestimonialsSection({
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
           {/* Muted beige pill badge */}
-          <div className="inline-block bg-[#d8d2c8] text-[#3a3532] text-[10px] sm:text-xs font-bold tracking-[0.22em] uppercase px-3 py-1 rounded-[3px] mb-3 select-none">
+          <div className="inline-block bg-[#d8d2c8] text-[#2c2825] text-xs font-bold tracking-[0.2em] uppercase px-3 py-1 rounded-[3px] mb-3 select-none">
             {badge}
           </div>
 
@@ -254,7 +254,7 @@ export function TestimonialsSection({
           <h2 className="font-[family-name:var(--font-display)] font-serif text-2xl sm:text-4xl lg:text-[42px] font-bold text-[#1f242e] tracking-tight sm:tracking-normal uppercase leading-tight">
             {title}
           </h2>
-          <p className="mt-2 text-xs sm:text-sm text-neutral-500">
+          <p className="mt-2 text-xs sm:text-sm text-neutral-600">
             {subtitle}
           </p>
         </div>
@@ -266,7 +266,7 @@ export function TestimonialsSection({
             <h3 className="font-serif text-lg font-bold text-[#1f242e] mb-1">
               No customer reviews yet
             </h3>
-            <p className="text-xs sm:text-sm text-neutral-500 mb-6">
+            <p className="text-xs sm:text-sm text-neutral-600 mb-6">
               Be the first to share your experience with our authentic Gujarati sweets and farsan!
             </p>
             <button
@@ -303,7 +303,7 @@ export function TestimonialsSection({
                       </div>
 
                       {review.isVerified && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
                           <span>✓</span>
                           <span>Verified Customer</span>
                         </span>
@@ -313,7 +313,7 @@ export function TestimonialsSection({
                     {/* Product Reviewed Pill (Full width, never truncated) */}
                     {review.productName && (
                       <div className="mb-2.5 sm:mb-3">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-[#3b1e54] bg-[#faf6ee] px-3 py-1 rounded-full border border-[#3b1e54]/15">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3b1e54] bg-[#faf6ee] px-3 py-1 rounded-full border border-[#3b1e54]/15">
                           <span>🍬</span>
                           <span>{review.productName}</span>
                         </span>
@@ -349,7 +349,7 @@ export function TestimonialsSection({
                             {review.name}
                           </h4>
                           {review.createdAt && (
-                            <span className="text-[11px] text-neutral-400 font-medium">
+                            <span className="text-xs text-neutral-600 font-medium">
                               {new Date(review.createdAt).toLocaleString("en-IN", {
                                 timeZone: "Asia/Kolkata",
                                 day: "numeric",
@@ -361,7 +361,7 @@ export function TestimonialsSection({
                             </span>
                           )}
                         </div>
-                        <p className="text-neutral-500 text-xs sm:text-sm mt-0.5">
+                        <p className="text-neutral-600 text-xs sm:text-sm mt-0.5">
                           {review.location}
                         </p>
                       </div>

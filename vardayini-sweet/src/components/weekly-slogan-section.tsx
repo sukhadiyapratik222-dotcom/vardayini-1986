@@ -650,6 +650,7 @@ export function WeeklySloganSection({
                             src={item.sweet.imageUrl}
                             alt={item.sweet.name || "Sweet"}
                             fill
+                            sizes="56px"
                             className="object-cover"
                           />
                         </div>

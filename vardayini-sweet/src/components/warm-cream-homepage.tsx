@@ -231,7 +231,7 @@ export function WarmCreamHomepage({
           <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-6 sm:mb-10">
               <div>
-                <span className={`text-[11px] sm:text-xs font-bold uppercase tracking-widest ${isSpecialNavy ? "text-[#dfb755]" : "text-[#b45309]"}`}>
+                <span className={`text-xs font-bold uppercase tracking-widest ${isSpecialNavy ? "text-[#dfb755]" : "text-[#b45309]"}`}>
                   {specialItemsConfig?.badge || "Fresh Dawn Batches"}
                 </span>
                 <h2 className={`mt-1 font-[family-name:var(--font-display)] text-xl sm:text-3xl lg:text-4xl font-bold ${isSpecialNavy ? "text-white" : "text-[#24142e]"}`}>
@@ -307,7 +307,7 @@ export function WarmCreamHomepage({
                                 </h3>
                               </Link>
 
-                              <div className="hidden sm:flex items-center justify-between text-[11px] text-slate-500">
+                              <div className="hidden sm:flex items-center justify-between text-xs text-slate-600">
                                 <span>Pack: <strong>{primaryVariant?.weight || "250 g"}</strong></span>
                                 {hasMultipleVariants && (
                                   <span className="text-[#b45309] font-semibold">
@@ -326,7 +326,7 @@ export function WarmCreamHomepage({
                                   {formatInr(displayPrice)}
                                 </span>
                                 {primaryVariant?.discountedPrice && primaryVariant.price > displayPrice && (
-                                  <span className="text-[11px] sm:text-xs text-slate-500 line-through">
+                                  <span className="text-xs text-slate-600 line-through">
                                     {formatInr(primaryVariant.price)}
                                   </span>
                                 )}
@@ -461,21 +461,24 @@ export function WarmCreamHomepage({
       />
 
       {/* ─────────────────────────────────────────────────────────────
-          12. FLOATING GLASS WHATSAPP BUTTON (Quick Order Assistance)
+          12. WHATSAPP QUICK ORDER ASSISTANCE
+              (Inline safe-area bar on mobile so it never covers content; floating on sm+)
          ───────────────────────────────────────────────────────────── */}
-      <a
-        href="https://wa.me/919825019760?text=Hello%20Vardayini%20Sweet%20Mart!%20I%20would%20like%20to%20order%20sweets%20and%20gift%20boxes."
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Order on WhatsApp"
-        className="fixed bottom-6 right-6 z-40 bg-[#25D366]/90 hover:bg-[#25D366] text-white p-3.5 rounded-full shadow-2xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center backdrop-blur-md border border-white/30 group"
-      >
-        <span className="sr-only">Order on WhatsApp</span>
-        <svg className="w-7 h-7 fill-current" viewBox="0 0 24 24">
-          <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.634.077-1.782-.397-1.464-.606-2.42-2.079-2.493-2.176-.073-.098-.598-.795-.598-1.516s.379-1.076.514-1.222c.134-.147.294-.184.393-.184.099 0 .197.002.282.006.09.004.21-.034.329.252.122.293.417 1.016.454 1.09.037.073.062.159.012.257-.05.097-.075.158-.149.244-.074.086-.156.192-.223.258-.075.074-.153.155-.066.304.087.15.385.635.827 1.028.568.505 1.047.662 1.196.736.149.074.236.062.324-.037.088-.099.377-.44.477-.591.1-.15.2-.125.337-.075.137.05.869.41 1.019.485.15.075.25.112.287.175.037.062.037.362-.107.767z" />
-          <path d="M12 2C6.477 2 2 6.477 2 12c0 1.891.524 3.66 1.434 5.176L2 22l4.981-1.309A9.957 9.957 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.062c-1.637 0-3.154-.486-4.428-1.32l-.317-.209-2.964.778.791-2.893-.23-.332A8.04 8.04 0 014 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8.062-8 8.062z" />
-        </svg>
-      </a>
+      <div className="px-3 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] flex justify-end sm:p-0">
+        <a
+          href="https://wa.me/919825019760?text=Hello%20Vardayini%20Sweet%20Mart!%20I%20would%20like%20to%20order%20sweets%20and%20gift%20boxes."
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Order on WhatsApp"
+          className="sm:fixed sm:bottom-6 sm:right-6 z-40 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 sm:p-0 sm:h-14 sm:w-14 bg-[#15803d] hover:bg-[#166534] text-white rounded-full shadow-lg sm:shadow-xl hover:scale-105 active:scale-95 transition-all backdrop-blur-md border border-white/30 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfb755]"
+        >
+          <svg className="w-5 h-5 sm:w-7 sm:h-7 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.634.077-1.782-.397-1.464-.606-2.42-2.079-2.493-2.176-.073-.098-.598-.795-.598-1.516s.379-1.076.514-1.222c.134-.147.294-.184.393-.184.099 0 .197.002.282.006.09.004.21-.034.329.252.122.293.417 1.016.454 1.09.037.073.062.159.012.257-.05.097-.075.158-.149.244-.074.086-.156.192-.223.258-.075.074-.153.155-.066.304.087.15.385.635.827 1.028.568.505 1.047.662 1.196.736.149.074.236.062.324-.037.088-.099.377-.44.477-.591.1-.15.2-.125.337-.075.137.05.869.41 1.019.485.15.075.25.112.287.175.037.062.037.362-.107.767z" />
+            <path d="M12 2C6.477 2 2 6.477 2 12c0 1.891.524 3.66 1.434 5.176L2 22l4.981-1.309A9.957 9.957 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.062c-1.637 0-3.154-.486-4.428-1.32l-.317-.209-2.964.778.791-2.893-.23-.332A8.04 8.04 0 014 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8.062-8 8.062z" />
+          </svg>
+          <span className="sm:sr-only">Order on WhatsApp</span>
+        </a>
+      </div>
 
       {/* ─────────────────────────────────────────────────────────────
           13. ADDED TO CART NOTIFICATION TOAST
@@ -494,7 +497,7 @@ export function WarmCreamHomepage({
               <p className="font-bold text-white leading-tight truncate">
                 &ldquo;{toastMessage}&rdquo;
               </p>
-              <p className="text-[11px] text-[#dfb755] mt-0.5 font-medium">
+              <p className="text-xs text-[#dfb755] mt-0.5 font-medium">
                 Added to your sweet box! 🛍️
               </p>
             </div>
@@ -511,7 +514,7 @@ export function WarmCreamHomepage({
             <button
               type="button"
               onClick={() => setToastMessage(null)}
-              className="text-white/60 hover:text-white p-1 transition text-xs font-bold cursor-pointer"
+              className="text-white/85 hover:text-white p-1.5 min-h-[36px] min-w-[36px] transition text-xs font-bold cursor-pointer"
               aria-label="Dismiss notification"
             >
               ✕
