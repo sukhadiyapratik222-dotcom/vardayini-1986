@@ -5,6 +5,10 @@ import {
   getStoreApiBase,
   storeUnreachableMessage,
 } from "@/lib/store-url";
+import {
+  OFFLINE_ADMIN_SESSION_PREFIX,
+  verifyOfflineAdminSession,
+} from "@/lib/offline-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -15,32 +19,21 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Handle fallback or offline admin session tokens
-  if (
-    sessionToken.startsWith("vsm_fallback_") ||
-    sessionToken.startsWith("admin_session_")
-  ) {
-    const isSuper = sessionToken.includes("super_admin");
-    return NextResponse.json({
-      user: isSuper
-        ? {
-            id: 1,
-            name: "Pratik Sukhadiya (Super Admin)",
-            email: "sukhadiyapratik222@gmail.com",
-            phone: "9876543210",
-            role: "super_admin",
-            permissions: ["*"],
-          }
-        : {
-            id: 35,
-            name: "Vardayini Admin",
-            email: "admin@vardayini.com",
-            phone: "9000000000",
-            role: "admin",
-            permissions: ["*"],
-          },
-      offlineMode: true,
-    });
+  if (sessionToken.startsWith(`${OFFLINE_ADMIN_SESSION_PREFIX}.`)) {
+    const session = verifyOfflineAdminSession(
+      sessionToken,
+      process.env.OFFLINE_ADMIN_SESSION_SECRET
+    );
+    if (!session) {
+      cookieStore.delete("vsm_admin_session");
+      return NextResponse.json({ error: "Session invalid or expired" }, { status: 401 });
+    }
+    return NextResponse.json({ user: session.user, offlineMode: true });
+  }
+
+  if (sessionToken.startsWith("vsm_fallback_") || sessionToken.startsWith("admin_session_")) {
+    cookieStore.delete("vsm_admin_session");
+    return NextResponse.json({ error: "Session invalid or expired" }, { status: 401 });
   }
 
   try {
@@ -76,14 +69,6 @@ export async function GET() {
     if (!data.user) {
       cookieStore.delete("vsm_admin_session");
       return NextResponse.json({ error: "Forbidden: Admin access required" }, { status: 403 });
-    }
-
-    if (data.user.email === "sukhadiyapratik222@gmail.com") {
-      data.user.role = "super_admin";
-      data.user.name = data.user.name || "Pratik Sukhadiya (Super Admin)";
-      if (!data.user.permissions || data.user.permissions.length === 0) {
-        data.user.permissions = ["*"];
-      }
     }
 
     if (data.user.status === "inactive" || data.user.status === "deactivated") {

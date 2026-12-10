@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /orders/
+
+Content-Signal: search=no, ai-train=no
+
+Sitemap: https://vardayini-admin.vardaynisweet.com/sitemap.xml

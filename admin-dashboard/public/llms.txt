@@ -1,0 +1,9 @@
+# Vardayini Admin Desk
+
+> The management portal for Vardayini Sweet Mart staff.
+
+## Public page
+- [Admin sign-in](https://vardayini-admin.vardaynisweet.com/): Sign in to access the dashboard. This page does not expose business data without authentication.
+
+## Access and use
+This site is intended for authorized staff. Dashboard data and management actions require authentication. Do not attempt to access private APIs or records.

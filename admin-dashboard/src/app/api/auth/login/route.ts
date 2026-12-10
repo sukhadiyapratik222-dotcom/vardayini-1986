@@ -5,46 +5,21 @@ import {
   getStoreApiBase,
   storeUnreachableMessage,
 } from "@/lib/store-url";
+import {
+  createOfflineAdminSession,
+  getConfiguredOfflineAdmin,
+  getOfflineAdminSessionSecret,
+  type OfflineAdminUser,
+} from "@/lib/offline-auth";
 import path from "node:path";
 import fs from "node:fs";
 
 export const dynamic = "force-dynamic";
 
-function getLocalAdminFallback(email: string, password: string) {
+function getLocalAdminFallback(email: string, password: string): OfflineAdminUser | null {
   const cleanEmail = String(email || "").trim().toLowerCase();
-  const isSuperAdminCandidate =
-    cleanEmail === "sukhadiyapratik222@gmail.com" &&
-    password === "Pratik@#123";
-  const isAdminCandidate =
-    isSuperAdminCandidate ||
-    (cleanEmail === "admin@vardayini.com" &&
-      (password === "admin123" || password === "Admin@2024"));
-
-  if (isSuperAdminCandidate) {
-    return {
-      id: 1,
-      name: "Pratik Sukhadiya (Super Admin)",
-      email: "sukhadiyapratik222@gmail.com",
-      phone: "9876543210",
-      role: "super_admin",
-      status: "active",
-      accessType: "full",
-      permissions: ["*"],
-    };
-  }
-
-  if (isAdminCandidate) {
-    return {
-      id: 35,
-      name: "Vardayini Admin",
-      email: "admin@vardayini.com",
-      phone: "9000000000",
-      role: "admin",
-      status: "active",
-      accessType: "full",
-      permissions: ["*"],
-    };
-  }
+  const configuredAdmin = getConfiguredOfflineAdmin(email, password);
+  if (configuredAdmin) return configuredAdmin;
 
   // Also verify against local SQLite db if present
   try {
@@ -92,6 +67,28 @@ function getLocalAdminFallback(email: string, password: string) {
   return null;
 }
 
+async function respondWithOfflineAdmin(user: OfflineAdminUser) {
+  const secret = getOfflineAdminSessionSecret();
+  if (!secret) {
+    console.error("[Dashboard Auth] Offline admin credentials matched, but OFFLINE_ADMIN_SESSION_SECRET is missing or too short.");
+    return NextResponse.json(
+      { error: "Offline admin authentication is not configured securely." },
+      { status: 503 }
+    );
+  }
+
+  const cookieStore = await cookies();
+  cookieStore.set("vsm_admin_session", createOfflineAdminSession(user, secret), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7,
+  });
+
+  return NextResponse.json({ success: true, offlineMode: true, user });
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
@@ -121,23 +118,7 @@ export async function POST(req: Request) {
       // Attempt local admin fallback when storefront is offline
       const localUser = getLocalAdminFallback(email, password);
       if (localUser) {
-        const sessionToken = localUser.role === "super_admin"
-          ? `vsm_fallback_super_admin_${Date.now()}`
-          : `vsm_fallback_admin_${Date.now()}`;
-        const cookieStore = await cookies();
-        cookieStore.set("vsm_admin_session", sessionToken, {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === "production",
-          sameSite: "strict",
-          path: "/",
-          maxAge: 60 * 60 * 24 * 7,
-        });
-
-        return NextResponse.json({
-          success: true,
-          offlineMode: true,
-          user: localUser,
-        });
+        return respondWithOfflineAdmin(localUser);
       }
 
       const err = fetchErr as { code?: string; cause?: { code?: string; errors?: Array<{ code?: string }> } };
@@ -170,23 +151,7 @@ export async function POST(req: Request) {
       if (process.env.NODE_ENV !== "production" && (res.status === 404 || res.status >= 500)) {
         const localUser = getLocalAdminFallback(email, password);
         if (localUser) {
-          const sessionToken = localUser.role === "super_admin"
-            ? `vsm_fallback_super_admin_${Date.now()}`
-            : `vsm_fallback_admin_${Date.now()}`;
-          const cookieStore = await cookies();
-          cookieStore.set("vsm_admin_session", sessionToken, {
-            httpOnly: true,
-            secure: false,
-            sameSite: "strict",
-            path: "/",
-            maxAge: 60 * 60 * 24 * 7,
-          });
-
-          return NextResponse.json({
-            success: true,
-            offlineMode: true,
-            user: localUser,
-          });
+          return respondWithOfflineAdmin(localUser);
         }
       }
 
@@ -238,8 +203,11 @@ export async function POST(req: Request) {
     }
 
     if (!sessionToken) {
-      const isSuper = data?.user?.role === "super_admin";
-      sessionToken = isSuper ? `admin_session_super_admin_${Date.now()}` : `admin_session_${Date.now()}`;
+      console.error("[Dashboard Auth] Storefront login succeeded without returning a session token.");
+      return NextResponse.json(
+        { error: "Storefront did not establish an authenticated session." },
+        { status: 502 }
+      );
     }
 
     const cookieStore = await cookies();

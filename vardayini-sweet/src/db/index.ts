@@ -58,6 +58,9 @@ export function getSqliteDb(): DatabaseSync {
     globalForDb.__sqliteDb = new DatabaseSync(":memory:");
   }
 
+  globalForDb.__sqliteDb.exec("PRAGMA busy_timeout = 5000");
+  globalForDb.__sqliteDb.exec("PRAGMA journal_mode = WAL");
+
   initSqliteTables(globalForDb.__sqliteDb);
   return globalForDb.__sqliteDb;
 }

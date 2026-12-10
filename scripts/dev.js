@@ -128,14 +128,23 @@ async function ensureMongoStarted() {
 
 function startProcess(name, dir, colorCode, nextArgs) {
   const cwd = path.resolve(__dirname, "..", dir);
+  if (!fs.existsSync(path.join(cwd, "package.json"))) {
+    console.warn(`\x1b[33m[${name}] Skipping: package.json not found in ${cwd}\x1b[0m`);
+    return null;
+  }
+
   const nextBin = path.join(cwd, "node_modules", "next", "dist", "bin", "next");
   const useNextBin = Array.isArray(nextArgs) && fs.existsSync(nextBin);
-  const command = useNextBin ? process.execPath : useNodeNpmCli ? process.execPath : npmCmd;
-  const args = useNextBin ? [nextBin, ...nextArgs] : useNodeNpmCli ? [npmCliPath, "run", "dev"] : ["run", "dev"];
+  const command = useNextBin || useNodeNpmCli ? process.execPath : npmCmd;
+  const args = useNextBin
+    ? [nextBin, ...nextArgs]
+    : useNodeNpmCli
+      ? [npmCliPath, "run", "dev"]
+      : ["run", "dev"];
   const proc = spawn(command, args, {
     cwd,
     stdio: "pipe",
-    shell: false,
+    shell: !useNextBin && !useNodeNpmCli && isWin,
     env: {
       ...process.env,
       FORCE_COLOR: "1",

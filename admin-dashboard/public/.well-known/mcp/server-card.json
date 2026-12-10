@@ -1,0 +1,14 @@
+{
+  "name": "Vardayini Admin Desk",
+  "version": "1.0.0",
+  "description": "Public discovery information for the authenticated Vardayini Sweet Mart admin portal.",
+  "endpoint": "https://vardayini-admin.vardaynisweet.com/",
+  "capabilities": {
+    "tools": [
+      {
+        "name": "get_admin_portal_info",
+        "description": "Returns public portal information only; does not access or modify admin data."
+      }
+    ]
+  }
+}

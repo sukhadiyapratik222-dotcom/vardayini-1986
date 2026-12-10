@@ -41,7 +41,7 @@ try {
 const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/vardayini_sweets";
 
 async function seedMongo() {
-  console.log("Connecting to MongoDB at:", MONGODB_URI);
+  console.log("Connecting to MongoDB...");
   const client = new MongoClient(MONGODB_URI, {
     serverSelectionTimeoutMS: 5000,
   });
@@ -49,44 +49,49 @@ async function seedMongo() {
   try {
     await client.connect();
     const uriDbName = MONGODB_URI.split("/").pop()?.split("?")[0]?.trim();
-    const dbName = process.env.MONGODB_DB || (uriDbName && uriDbName.length > 0 ? uriDbName : "vardayini-sweets");
+    const dbName = process.env.MONGODB_DB || (uriDbName && uriDbName.length > 0 ? uriDbName : "vardayini_sweets");
     const db = client.db(dbName);
     console.log(`Connected to MongoDB database: ${dbName}`);
 
     // 1. Users
     const usersCol = db.collection("users");
-    const superAdminHash = await bcrypt.hash("Pratik@#123", 10);
-    const adminHash = await bcrypt.hash("admin123", 10);
     const customerHash = await bcrypt.hash("sweet123", 10);
-
-    const defaultUsers = [
-      {
+    const defaultUsers = [];
+    const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD?.trim();
+    if (superAdminPassword) {
+      defaultUsers.push({
         id: 1,
         name: "Pratik Sukhadiya (Super Admin)",
         email: "pratik222@gmail.com",
         phone: "9876543210",
-        passwordHash: superAdminHash,
+        passwordHash: await bcrypt.hash(superAdminPassword, 10),
         role: "super_admin",
         status: "active",
         accessType: "full",
         mustChangePassword: false,
         createdAt: new Date(),
         updatedAt: new Date(),
-      },
-      {
+      });
+    }
+
+    const adminSeedPassword = process.env.ADMIN_SEED_PASSWORD?.trim() || process.env.ADMIN_PASSWORD?.trim();
+    if (adminSeedPassword) {
+      defaultUsers.push({
         id: 2,
         name: "Vardayini Admin",
         email: "admin@vardayini.com",
         phone: "9000000000",
-        passwordHash: adminHash,
+        passwordHash: await bcrypt.hash(adminSeedPassword, 10),
         role: "admin",
         status: "active",
         accessType: "full",
         mustChangePassword: false,
         createdAt: new Date(),
         updatedAt: new Date(),
-      },
-      {
+      });
+    }
+
+    defaultUsers.push({
         id: 3,
         name: "Aanya Patel",
         email: "aanya@vardayini.com",
@@ -98,8 +103,7 @@ async function seedMongo() {
         mustChangePassword: false,
         createdAt: new Date(),
         updatedAt: new Date(),
-      },
-    ];
+    });
 
     for (const u of defaultUsers) {
       await usersCol.updateOne(
@@ -108,7 +112,7 @@ async function seedMongo() {
         { upsert: true }
       );
     }
-    console.log("✓ Seeded users in MongoDB (Super Admin: pratik222@gmail.com, Admin: admin@vardayini.com)");
+    console.log("✓ Seeded configured users in MongoDB.");
 
     // 2. Categories
     const categoriesCol = db.collection("categories");

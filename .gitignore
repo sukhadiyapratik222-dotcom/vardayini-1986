@@ -38,8 +38,22 @@ qa-screenshots/
 *.zip
 stitch_fake_account_detection_ui*
 
+# Firebase
+.firebase/
+firebase-debug*.log
+firestore-debug*.log
+
 # Accidental nested directories
 ai-genrated/admin-dashboard/
 ai-genrated/ai-genrated/
 .env.example
 app
+
+.gemini
+.agents
+.agent
+.gsd
+.idea
+.next
+.vscode
+~$*

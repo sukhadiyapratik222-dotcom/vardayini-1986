@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { WebMcpRegistrar } from "@/components/webmcp-registrar";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://vardayini-admin.vardaynisweet.com"),
   title: "Vardayini Sweet Mart | Karigar UI Admin Desk",
   description:
     "Dedicated management dashboard for Vardayini Sweet Mart user interface, scrolling hero photos, banners, and catalog.",
@@ -32,6 +34,7 @@ export default function RootLayout({
       <body
         className="font-[family-name:var(--font-sans)] min-h-screen bg-[var(--canvas)] text-[var(--text-main)] antialiased"
       >
+        <WebMcpRegistrar />
         {children}
       </body>
     </html>

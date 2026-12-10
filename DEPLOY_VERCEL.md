@@ -41,13 +41,13 @@ refused and the dashboard returns HTTP 503.
 | Variable | Required | Notes |
 | --- | --- | --- |
 | `SESSION_SECRET` | yes | Long random string used to sign `vs_session`. |
-| `ADMIN_API_KEY` | yes | Must match the dashboard project. |
-| `STORE_ADMIN_KEY` | recommended | Same value as `ADMIN_API_KEY`. |
 | `MONGODB_URI` | **yes on Vercel** | MongoDB **Atlas** connection string - not localhost. |
 | `MONGODB_DB` | recommended | e.g. `vardayini_sweets`. |
 | `MYSQL_*` | optional | Cloud MySQL fallback. |
 | `FAST2SMS_API_KEY` | optional | OTP delivery. |
-| `ADMIN_SEED_PASSWORD` | optional | Password for the seeded `admin@vardayini.com`. |
+| `ENABLE_OTP_SIMULATION` | optional | Set to `true` to allow simulated dev OTP codes without a live Fast2SMS key. |
+| `ADMIN_SEED_PASSWORD` | if seeding a new admin | Initial password for `admin@vardayini.com`; there is no built-in default. |
+| `SUPER_ADMIN_PASSWORD` | optional | Initial password for the seeded super-admin account. |
 
 6. Deploy. The store's production URL looks like
    `https://<project-name>.vercel.app`.
@@ -81,14 +81,10 @@ back to it.
 | --- | --- | --- |
 | `STORE_API_URL` | **yes** | Server-side storefront URL, e.g. `https://<store>.vercel.app`. No trailing slash needed. |
 | `NEXT_PUBLIC_STORE_API` | **yes** | Same URL. Used for preview links/iframes. Inlined at build time. |
-| `ADMIN_API_KEY` | **yes** | Must match the storefront project. |
-| `STORE_ADMIN_KEY` | recommended | Same value as `ADMIN_API_KEY`. |
 
 5. **Redeploy after changing `NEXT_PUBLIC_STORE_API`** - `NEXT_PUBLIC_*`
    values are baked into the client bundle at build time.
-6. Open the dashboard, then log in with the storefront admin account
-   (`admin@vardayini.com` / `ADMIN_SEED_PASSWORD`, or the default
-   `admin123` when no seed password is set).
+6. Open the dashboard and log in with an existing storefront admin account.
 
 ---
 
