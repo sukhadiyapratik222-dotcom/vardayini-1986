@@ -30,53 +30,23 @@ function handleMysqlError(err: unknown) {
   }
 }
 
-function readMysqlSettings(env: Partial<NodeJS.ProcessEnv>) {
-  const url = env.MYSQL_URL?.trim();
-  const host = env.DB_HOST?.trim() || env.MYSQL_HOST?.trim();
-  const user = env.DB_USER?.trim() || env.MYSQL_USER?.trim();
-  const password = env.DB_PASSWORD ?? env.MYSQL_PASSWORD;
-  const database = env.DB_NAME?.trim() || env.MYSQL_DATABASE?.trim();
-  const port = Number(env.DB_PORT || env.MYSQL_PORT || 3306);
-  const error = url
-    ? null
-    : !host || !user || password === undefined || !database
-      ? "MySQL configuration is incomplete. Set DB_HOST, DB_PORT, DB_NAME, DB_USER, and DB_PASSWORD."
-      : !Number.isInteger(port) || port < 1 || port > 65535
-        ? "MySQL port must be a valid TCP port."
-        : null;
+const hasRemoteMysql = Boolean(process.env.MYSQL_URL || process.env.MYSQL_HOST);
 
-  return { url, host, user, password, database, port, error };
-}
-
-const mysqlSettings = readMysqlSettings(process.env);
-const hasRemoteMysql = Boolean(mysqlSettings.url || mysqlSettings.host);
-
-export function getMysqlConfigurationError(
-  env: Partial<NodeJS.ProcessEnv> = process.env
-): string | null {
-  return readMysqlSettings(env).error;
-}
-
-// Supports Hostinger DB_* names and the existing MYSQL_* names.
-export const dbPool = mysqlSettings.url
+// Optional MySQL pool (supports MYSQL_URL or MYSQL_HOST/USER/PASSWORD/DATABASE)
+export const dbPool = process.env.MYSQL_URL
   ? mysql.createPool({
-      uri: mysqlSettings.url,
+      uri: process.env.MYSQL_URL,
       waitForConnections: true,
       connectionLimit: 5,
       queueLimit: 0,
       connectTimeout: 10000,
     })
   : mysql.createPool({
-      host: mysqlSettings.host || "127.0.0.1",
-      user: mysqlSettings.user || "",
-      password: mysqlSettings.password ?? "",
-      database: mysqlSettings.database || "",
-      port:
-        Number.isInteger(mysqlSettings.port) &&
-        mysqlSettings.port >= 1 &&
-        mysqlSettings.port <= 65535
-          ? mysqlSettings.port
-          : 3306,
+      host: process.env.MYSQL_HOST || "127.0.0.1",
+      user: process.env.MYSQL_USER || "root",
+      password: process.env.MYSQL_PASSWORD ?? "",
+      database: process.env.MYSQL_DATABASE || "u681452945_vardayini9449",
+      port: Number(process.env.MYSQL_PORT) || 3306,
       waitForConnections: true,
       connectionLimit: 5,
       queueLimit: 0,

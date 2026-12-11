@@ -12,9 +12,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "db:sync:mysql": "tsx scripts/sync-to-mysql.ts",
-    "db:mysql:generate": "drizzle-kit generate --config=drizzle.config.ts",
-    "db:mysql:migrate": "drizzle-kit migrate --config=drizzle.config.ts"
+    "db:sync:mysql": "tsx scripts/sync-to-mysql.ts"
   },
   "dependencies": {
     "@types/bcryptjs": "^2.4.6",
@@ -42,7 +40,6 @@
     "drizzle-kit": "0.31.10",
     "eslint": "9.39.4",
     "eslint-config-next": "16.2.6",
-    "js-yaml": "5.6.0",
     "postcss": "8.5.23",
     "tailwindcss": "4.1.17",
     "typescript": "^5.9.3",
@@ -50,7 +47,6 @@
   },
   "overrides": {
     "cross-spawn": "^7.1.0",
-    "js-yaml": "5.6.0",
     "sharp": ">=0.35.5"
   }
 }

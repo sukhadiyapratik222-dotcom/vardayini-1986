@@ -47,7 +47,7 @@ firestore-debug*.log
 ai-genrated/admin-dashboard/
 ai-genrated/ai-genrated/
 .env.example
-/app/
+app
 
 .gemini
 .agents
