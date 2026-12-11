@@ -47,7 +47,14 @@ firestore-debug*.log
 ai-genrated/admin-dashboard/
 ai-genrated/ai-genrated/
 .env.example
-app
+
+# Flutter/Dart and Android build caches
+.dart_tool/
+.pub-cache/
+.pub/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/.gradle/
 
 .gemini
 .agents
